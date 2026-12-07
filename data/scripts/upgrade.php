@@ -794,3 +794,89 @@ if (version_compare($oldVersion, '3.4.61', '<')) {
         ));
     }
 }
+
+if (version_compare($oldVersion, '3.4.67', '<')) {
+    // The deprecated pages /s/{site}/reference were enabled by default on all
+    // sites, so the default config is removed, except on the sites whose page
+    // is linked in a navigation, a menu (module Menu) or a page of any site,
+    // with a relative or an absolute url.
+    $default = ['dcterms-subject' => ['term' => 'dcterms:subject', 'label' => 'Subject']];
+    $sitesDefault = [];
+    foreach ($connection->executeQuery("SELECT `site`.`id`, `site`.`slug`, `site_setting`.`value` FROM `site_setting` JOIN `site` ON `site`.`id` = `site_setting`.`site_id` WHERE `site_setting`.`id` = 'reference_slugs'")->fetchAllAssociative() as $row) {
+        if (json_decode((string) $row['value'], true) === $default) {
+            $sitesDefault[(int) $row['id']] = $row['slug'];
+        }
+    }
+    if ($sitesDefault) {
+        // Texts that may contain links, by site.
+        $texts = [];
+        foreach ($connection->executeQuery('SELECT `id`, `navigation` FROM `site`')->fetchAllKeyValue() as $siteId => $navigation) {
+            $texts[] = [(int) $siteId, (string) $navigation];
+        }
+        foreach ($connection->executeQuery("SELECT `site_id`, `value` FROM `site_setting` WHERE `id` LIKE 'menu\\_menu:%'")->fetchAllNumeric() as [$siteId, $value]) {
+            $texts[] = [(int) $siteId, (string) $value];
+        }
+        foreach ($connection->executeQuery('SELECT `site_page`.`site_id`, `site_page_block`.`data` FROM `site_page_block` JOIN `site_page` ON `site_page`.`id` = `site_page_block`.`page_id`')->fetchAllNumeric() as [$siteId, $data]) {
+            $texts[] = [(int) $siteId, (string) $data];
+        }
+
+        // An absolute or root url contains the slug of the site; a relative
+        // url or a root one without slug (module CleanUrl) targets the site of
+        // the text.
+        $linkedSites = [];
+        $collect = function ($value, int $siteId, bool $isUrl = false) use (&$collect, &$linkedSites): void {
+            if (is_array($value)) {
+                foreach ($value as $key => $subValue) {
+                    $collect($subValue, $siteId, $key === 'url');
+                }
+                return;
+            }
+            if (!is_string($value) || stripos($value, 'reference') === false) {
+                return;
+            }
+            if (preg_match_all('~/s/([^/"\'\s<>?#]+)/reference(?:/dcterms-subject)?/?(?=["\'\s<>?#]|$)~i', $value, $matches)) {
+                foreach ($matches[1] as $slug) {
+                    $linkedSites[$slug] = true;
+                }
+            }
+            $urls = $isUrl ? [$value] : [];
+            if (preg_match_all('~\bhref\s*=\s*["\']([^"\']+)["\']~i', $value, $matches)) {
+                $urls = array_merge($urls, $matches[1]);
+            }
+            foreach ($urls as $url) {
+                $path = (string) parse_url(trim($url), PHP_URL_PATH);
+                if (preg_match('~^(?:/|(?:\.\./)*)reference(?:/dcterms-subject)?/?$~i', $path)) {
+                    $linkedSites[$siteId] = true;
+                }
+            }
+        };
+        foreach ($texts as [$siteId, $text]) {
+            $collect(json_decode($text, true) ?? $text, $siteId);
+        }
+
+        $removed = [];
+        $kept = [];
+        foreach ($sitesDefault as $siteId => $slug) {
+            if (isset($linkedSites[$siteId]) || isset($linkedSites[$slug])) {
+                $kept[] = $slug;
+            } else {
+                $connection->executeStatement("DELETE FROM `site_setting` WHERE `id` = 'reference_slugs' AND `site_id` = ?", [$siteId]);
+                $removed[] = $slug;
+            }
+        }
+        if ($removed) {
+            $message = new PsrMessage(
+                'The deprecated page of the subjects (/s/slug/reference) was enabled by default. It is removed from these sites, where it is not linked: {sites}. Use a page with a block Reference instead.', // @translate
+                ['sites' => implode(', ', $removed)]
+            );
+            $messenger->addWarning($message);
+        }
+        if ($kept) {
+            $message = new PsrMessage(
+                'The deprecated page of the subjects (/s/slug/reference) is kept in these sites, where it is linked: {sites}. Replace it by a page with a block Reference.', // @translate
+                ['sites' => implode(', ', $kept)]
+            );
+            $messenger->addWarning($message);
+        }
+    }
+}
