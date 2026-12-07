@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reference\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 00:00+0000\n"
-"PO-Revision-Date: 2026-11-02 00:00+0000\n"
+"POT-Creation-Date: 2026-12-07 00:00+0000\n"
+"PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Poedit 3.6\n"
 
-#: data/scripts/upgrade.php:37 Module.php:85
+#: data/scripts/upgrade.php:37 Module.php:87
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou supérieure."
@@ -22,7 +22,7 @@ msgstr "Le module %1$s doit être mis à niveau à la version %2$s ou supérieur
 msgid "Missing requirement. Unable to upgrade."
 msgstr "Pré-requis absent. Impossible de mettre à jour."
 
-#: src/Controller/ApiController.php:143
+#: src/Controller/ApiController.php:145
 msgid "Method Not Allowed"
 msgstr "Méthode non autorisée"
 
@@ -40,9 +40,15 @@ msgstr ""
 "doivent être créées manuellement avec le terme en tant que chemin, avec le "
 "« : » remplacé par un « - »."
 
+#: src/View/Helper/References.php:231 src/View/Helper/References.php:393
+msgid "The list is being prepared. Please reload the page in a few minutes."
+msgstr ""
+"La liste est en cours de préparation. Veuillez recharger la page dans "
+"quelques minutes."
+
 #: view/common/block-layout/reference-tree.phtml:20
-#: view/common/block-layout/reference.phtml:23
-#: view/common/block-template/reference-grid.phtml:23
+#: view/common/block-layout/reference.phtml:21
+#: view/common/block-template/reference-grid.phtml:21
 #: view/common/block-template/reference-index.phtml:16
 msgid "There is no references."
 msgstr "Il n’y a aucune référence."
@@ -337,13 +343,68 @@ msgstr ""
 "{count} bloc(s) de référence « aplatis » utilisant toujours l’ancienne "
 "structure « args »/« options »."
 
-#: Module.php:99
+#: data/scripts/upgrade.php:869
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) was enabled by "
+"default. It is removed from these sites, where it is not linked: {sites}. "
+"Use a page with a block Reference instead."
+msgstr ""
+"La page obsolète des sujets (/s/slug/reference) était activée par défaut. "
+"Elle est supprimée de ces sites, où aucun lien n’y mène : {sites}. Utilisez "
+"plutôt une page avec un bloc Référence."
+
+#: data/scripts/upgrade.php:876
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) is kept in these "
+"sites, where it is linked: {sites}. Replace it by a page with a block "
+"Reference."
+msgstr ""
+"La page obsolète des sujets (/s/slug/reference) est conservée dans ces "
+"sites, où des liens y mènent : {sites}. Remplacez-la par une page avec un "
+"bloc Référence."
+
+#: data/scripts/upgrade.php:899
+msgid ""
+"The count of the references of a property (pages of browse and index) is now "
+"the number of distinct values, no more the number of values: the totals may "
+"be lower, without loss of data. The properties with only uris or linked "
+"resources do not display 0 anymore. For a class, a template or an item set, "
+"it is the number of distinct titles. The total of each reference counts each "
+"resource once, like a search engine. The number of resources is available "
+"with the method countResources()."
+msgstr ""
+"Le nombre de références d’une propriété (pages de parcours et d’index) est "
+"désormais le nombre de valeurs distinctes, et non plus le nombre de "
+"valeurs : les totaux peuvent baisser, sans perte de données. Les propriétés "
+"qui ne contiennent que des uris ou des ressources liées n’affichent plus 0. "
+"Pour une classe, un modèle ou une collection, il s’agit du nombre de titres "
+"distincts. Le total de chaque référence compte chaque ressource une seule "
+"fois, comme un moteur de recherche. Le nombre de ressources est disponible "
+"avec la méthode countResources()."
+
+#: data/scripts/upgrade.php:912
+msgid ""
+"The references of the blocks that are slow to compute are prepared in "
+"background. The lifetime of the cache can be set in the config of the module."
+msgstr ""
+"Les références des blocs longues à calculer sont préparées en arrière-plan. "
+"La durée de vie du cache peut être définie dans la configuration du module."
+
+#: Module.php:101
 msgid ""
 "The php extension \"intl\" is recommended to fix issues with diacritic "
 "letters."
 msgstr ""
 "L’extension php « intl » est recommandé pour éviter les problèmes avec les "
 "caractères diacritiques."
+
+#: Module.php:139
+msgid "The cache of the references was cleared."
+msgstr "Le cache des références a été vidé."
+
+#: src/Job/WarmCache.php:63
+msgid "Reference block #{block_id}: cache prepared in {duration} seconds."
+msgstr "Bloc de références #{block_id} : cache préparé en {duration} secondes."
 
 #: src/Form/SiteSettingsFieldset.php:15 src/Site/BlockLayout/Reference.php:35
 msgid "Reference"
@@ -399,6 +460,24 @@ msgid ""
 msgstr ""
 "Pages Références pour les classes et les propriétés sélectionnées "
 "(obsolète : utiliser les blocs de page)"
+
+#: src/Form/ConfigForm.php:17
+msgid "Lifetime of the cache of the slow references (hours)"
+msgstr "Durée de vie du cache des références longues à calculer (heures)"
+
+#: src/Form/ConfigForm.php:18
+msgid ""
+"On a big base, the references of the blocks and pages are kept when they "
+"take more than one second to compute, then refreshed in background. Set 0 to "
+"disable the cache."
+msgstr ""
+"Sur une grosse base, les références des blocs et des pages sont conservées "
+"quand leur calcul prend plus d’une seconde, puis rafraîchies en arrière-"
+"plan. Indiquer 0 pour désactiver le cache."
+
+#: src/Form/ConfigForm.php:30 src/Form/ConfigForm.php:34
+msgid "Clear the cache"
+msgstr "Vider le cache"
 
 #: src/Form/ReferenceTreeFieldset.php:35 src/Form/ReferenceFieldset.php:40
 msgid "Select properties…"
@@ -507,7 +586,7 @@ msgid ""
 "there are many single references."
 msgstr ""
 "Peut être utilisé avec les modules tels que CleanUrl et Ark. Peut ralentir "
-"l'affichage quand les références uniques sont nombreuses."
+"l’affichage quand les références uniques sont nombreuses."
 
 #: src/Form/ReferenceTreeFieldset.php:166 src/Form/ReferenceFieldset.php:245
 msgid "Add the total of resources for each reference"
@@ -627,7 +706,7 @@ msgstr ""
 "Pour créer des références, une propriété ou une classe de ressource doit "
 "être indiquée."
 
-#: src/Stdlib/References.php:433
+#: src/Stdlib/References.php:555
 msgid ""
 "This output format is deprecated. Set a string key to metadata to use the "
 "new format or append option \"single_reference_format\" to remove this "
@@ -637,7 +716,7 @@ msgstr ""
 "utiliser pour utiliser le nouveau format ou ajouter l’option "
 "\"single_reference_format\" pour supprimer cet avertissement."
 
-#: src/Stdlib/References.php:781
+#: src/Stdlib/References.php:966
 msgid ""
 "To get references, to pass the option \"values\" as main key is deprecated. "
 "it should be set as a sub-key of filters."
@@ -646,7 +725,7 @@ msgstr ""
 "principale est obsolète. Elle doit désormais être définie comme une sous-clé "
 "de « filters »."
 
-#: src/Stdlib/References.php:788
+#: src/Stdlib/References.php:973
 msgid ""
 "To get references, to pass the option \"data\" as main key is deprecated in "
 "favor of \"data_type\"."
@@ -654,15 +733,15 @@ msgstr ""
 "Pour obtenir des références, utiliser l’option « data » comme clé principale "
 "est désormais déconseillée au profit de « data_type »."
 
-#: src/Stdlib/References.php:795
+#: src/Stdlib/References.php:980
 msgid ""
 "To get references, to pass the option \"datatypes\" in filters is deprecated "
 "in favor of \"data_types\"."
 msgstr ""
 "Pour obtenir des références, utiliser l’option « datatypes » dans les "
-"filtres est obsolète ; il est désormais recommandé d'utiliser « data_types »."
+"filtres est obsolète ; il est désormais recommandé d’utiliser « data_types »."
 
-#: src/Stdlib/References.php:889
+#: src/Stdlib/References.php:1075
 msgid ""
 "To get references, the empty string as option for languages is deprecated in "
 "favor of null or the string \"null\"."
@@ -671,26 +750,26 @@ msgstr ""
 "langues est déconseillée ; il est préférable d’utiliser la valeur null ou la "
 "chaîne « null »."
 
-#: src/Stdlib/References.php:932
+#: src/Stdlib/References.php:1124
 msgid ""
 "The order for facets is \"by a list of values\", but no values are defined."
 msgstr ""
 "Le tri des facettes est « par liste de valeurs », mais aucune valeur n’est "
 "définie."
 
-#: src/Stdlib/References.php:2845
+#: src/Stdlib/References.php:3039
 msgid "Owners"
 msgstr "Propriétaires"
 
-#: src/Stdlib/References.php:2847
+#: src/Stdlib/References.php:3041
 msgid "Access"
 msgstr "Accès"
 
-#: config/module.config.php:37
+#: config/module.config.php:41
 msgid "Reference grid"
 msgstr "Références en grille"
 
-#: config/module.config.php:38
+#: config/module.config.php:42
 msgid "Reference (index)"
 msgstr "Références (index)"
 

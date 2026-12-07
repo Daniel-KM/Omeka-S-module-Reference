@@ -6,77 +6,89 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Reference\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 00:00+0000\n"
-"PO-Revision-Date: 2018-07-02 00:00+0200\n"
+"POT-Creation-Date: 2026-12-07 00:00+0000\n"
+"PO-Revision-Date: 2026-12-07 00:00+0000\n"
 "Last-Translator: Daniel Berthereau <Daniel.fr@Berthereau.net>\n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 2.0.8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.6\n"
 
-#: data/scripts/upgrade.php:37 Module.php:85
+#: data/scripts/upgrade.php:37 Module.php:87
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
-msgstr ""
+msgstr "Das Modul %1$s sollte auf Version %2$s oder höher aktualisiert werden."
 
 #: data/scripts/upgrade.php:41
 msgid "Missing requirement. Unable to upgrade."
-msgstr ""
+msgstr "Fehlende Voraussetzung. Aktualisierung nicht möglich."
 
-#: src/Controller/ApiController.php:143
+#: src/Controller/ApiController.php:145
 msgid "Method Not Allowed"
-msgstr ""
+msgstr "Methode nicht erlaubt"
 
 #: src/Site/BlockLayout/Reference.php:131
 msgid "Choose one or more properties or one or more resource classes."
 msgstr ""
+"Wählen Sie eine oder mehrere Eigenschaften oder eine oder mehrere "
+"Ressourcenklassen."
 
 #: src/Site/BlockLayout/Reference.php:132
-msgid "With the layout template \"Reference Index\", the pages for the selected terms should be created manually with the terms as slug, with the \":\" replaced by a \"-\"."
+msgid ""
+"With the layout template \"Reference Index\", the pages for the selected "
+"terms should be created manually with the terms as slug, with the \":\" "
+"replaced by a \"-\"."
 msgstr ""
+"Mit der Layoutvorlage \"Reference Index\" müssen die Seiten für die "
+"ausgewählten Begriffe manuell erstellt werden, mit den Begriffen als Slug, "
+"wobei \":\" durch \"-\" ersetzt wird."
+
+#: src/View/Helper/References.php:231 src/View/Helper/References.php:393
+msgid "The list is being prepared. Please reload the page in a few minutes."
+msgstr ""
+"Die Liste wird vorbereitet. Bitte laden Sie die Seite in einigen Minuten neu."
 
 #: view/common/block-layout/reference-tree.phtml:20
-#: view/common/block-layout/reference.phtml:23
-#: view/common/block-template/reference-grid.phtml:23
+#: view/common/block-layout/reference.phtml:21
+#: view/common/block-template/reference-grid.phtml:21
 #: view/common/block-template/reference-index.phtml:16
-#, fuzzy
 msgid "There is no references."
-msgstr "Keine Referenzen für \"% s\"."
+msgstr "Keine Referenzen vorhanden."
 
 #: view/common/reference-grid.phtml:86 view/common/reference.phtml:74
 msgid "See all…"
-msgstr ""
+msgstr "Alle anzeigen…"
 
 #: view/common/reference-grid.phtml:87 view/common/reference.phtml:75
 #, php-format
 msgid "And %d more."
-msgstr ""
+msgstr "Und %d weitere."
 
 #: view/common/reference-grid.phtml:130
 msgid "See resources"
-msgstr ""
+msgstr "Ressourcen anzeigen"
 
 #: view/common/reference-grid.phtml:136 view/common/reference-grid.phtml:146
 #, php-format
 msgid "(%d resources)"
-msgstr ""
+msgstr "(%d Ressourcen)"
 
 #: view/common/reference-grid.phtml:137 view/common/reference-grid.phtml:147
 #, php-format
 msgid "(%d resource)"
-msgstr ""
+msgstr "(%d Ressource)"
 
 #: view/common/reference-grid.phtml:251
 msgid "List"
-msgstr ""
+msgstr "Liste"
 
 #: view/common/reference-index.phtml:30
 #, php-format
 msgid "%s (%d)"
-msgstr ""
+msgstr "%s (%d)"
 
 #: view/common/reference-index.phtml:34
 #: view/reference/site/reference/browse.phtml:38
@@ -87,11 +99,11 @@ msgstr "Durchsuchen %s"
 
 #: view/reference/admin/reference/browse.phtml:43
 msgid "Count"
-msgstr ""
+msgstr "Anzahl"
 
 #: view/reference/admin/reference/browse.phtml:59
 msgid "View values"
-msgstr ""
+msgstr "Werte anzeigen"
 
 #: view/reference/admin/reference/browse.phtml:91
 #: view/reference/site/reference/browse.phtml:28
@@ -100,135 +112,303 @@ msgstr "Keine Referenzen vorhanden."
 
 #: view/reference/admin/reference/show.phtml:24
 msgid "Term:"
-msgstr ""
+msgstr "Begriff:"
 
 #: view/reference/admin/reference/show.phtml:25
 msgid "Type:"
-msgstr ""
+msgstr "Typ:"
 
 #: view/reference/admin/reference/show.phtml:26
 msgid "Total:"
-msgstr ""
+msgstr "Gesamt:"
 
 #: view/reference/admin/reference/show.phtml:26
-#, fuzzy, php-format
+#, php-format
 msgid "%d references"
-msgstr "Referenzen"
+msgstr "%d Referenzen"
 
 #: view/reference/admin/reference/show.phtml:95
-#, fuzzy, php-format
+#, php-format
 msgid "There are no references for \"%s\"."
-msgstr "Keine Referenzen für \"% s\"."
+msgstr "Keine Referenzen für \"%s\"."
 
 #: view/reference/admin/reference/values.phtml:30
 msgid "No values."
-msgstr ""
+msgstr "Keine Werte."
 
 #: view/reference/site/reference/browse.phtml:58
 msgid "Main types"
-msgstr ""
+msgstr "Haupttypen"
 
 #: view/reference/site/reference/list.phtml:17
-#, fuzzy, php-format
+#, php-format
 msgid "Browse items by \"%s\" (%d headings)"
-msgstr "Objekte nach \"%s\" (%d Einträge)"
+msgstr "Objekte nach \"%s\" durchsuchen (%d Überschriften)"
 
 #: view/reference/site/reference/list.phtml:21
 #, php-format
 msgid "There is no references for \"%s\"."
-msgstr "Keine Referenzen für \"% s\"."
+msgstr "Keine Referenzen für \"%s\"."
 
 #: data/scripts/upgrade.php:186
-msgid "This release changed some features, so check your theme: the config has been moved to each site; the key \"o-module-reference:values\" is replaced by \"o:references\"; the helper $this->reference() is deprecated and is now an alias of $this->references()."
+msgid ""
+"This release changed some features, so check your theme: the config has been "
+"moved to each site; the key \"o-module-reference:values\" is replaced by "
+"\"o:references\"; the helper $this->reference() is deprecated and is now an "
+"alias of $this->references()."
 msgstr ""
+"Diese Version ändert einige Funktionen, prüfen Sie daher Ihr Theme: Die "
+"Konfiguration wurde in jede Website verschoben; der Schlüssel \"o-module-"
+"reference:values\" wird durch \"o:references\" ersetzt; der Helper $this-"
+">reference() ist veraltet und nun ein Alias von $this->references()."
 
 #: data/scripts/upgrade.php:190
 msgid "If you want to keep old features, use release 3.4.22.3."
-msgstr ""
+msgstr "Um die alten Funktionen zu behalten, verwenden Sie Version 3.4.22.3."
 
 #: data/scripts/upgrade.php:240
-msgid "The main tree of references (/reference-tree) is now available only as a page block, not as a special page."
+msgid ""
+"The main tree of references (/reference-tree) is now available only as a "
+"page block, not as a special page."
 msgstr ""
+"Der Hauptbaum der Referenzen (/reference-tree) ist nur noch als Seitenblock "
+"verfügbar, nicht mehr als spezielle Seite."
 
 #: data/scripts/upgrade.php:245
-msgid "A new page with the tree of references (/page/reference-tree) has been added to {count} sites with the existing config."
+msgid ""
+"A new page with the tree of references (/page/reference-tree) has been added "
+"to {count} sites with the existing config."
 msgstr ""
+"Eine neue Seite mit dem Baum der Referenzen (/page/reference-tree) wurde mit "
+"der bestehenden Konfiguration zu {count} Websites hinzugefügt."
 
 #: data/scripts/upgrade.php:372
-msgid "It is possible now to limit the list of references, for example only the of subjects starting with \"a\" with argument \"filters[begin]=a\"."
+msgid ""
+"It is possible now to limit the list of references, for example only the of "
+"subjects starting with \"a\" with argument \"filters[begin]=a\"."
 msgstr ""
+"Es ist nun möglich, die Liste der Referenzen einzuschränken, zum Beispiel "
+"nur auf Schlagwörter, die mit \"a\" beginnen, mit dem Argument "
+"\"filters[begin]=a\"."
 
 #: data/scripts/upgrade.php:377
-msgid "It is possible now to list not only references, but resources by reference, for example all documents of an author or all items with each subject."
+msgid ""
+"It is possible now to list not only references, but resources by reference, "
+"for example all documents of an author or all items with each subject."
 msgstr ""
+"Es ist nun möglich, nicht nur Referenzen, sondern auch Ressourcen nach "
+"Referenz aufzulisten, zum Beispiel alle Dokumente eines Autors oder alle "
+"Objekte zu jedem Schlagwort."
 
 #: data/scripts/upgrade.php:384
 msgid "It is possible now to aggregate properties (api and helper)."
-msgstr ""
+msgstr "Es ist nun möglich, Eigenschaften zusammenzufassen (API und Helper)."
 
 #: data/scripts/upgrade.php:391
 msgid "It is possible now to filter references by data types."
-msgstr ""
+msgstr "Es ist nun möglich, Referenzen nach Datentypen zu filtern."
 
 #: data/scripts/upgrade.php:437
-msgid "It is possible now to aggregate properties in references, for example to get list of people from properties dcterms:creator and dcterms:contributor."
+msgid ""
+"It is possible now to aggregate properties in references, for example to get "
+"list of people from properties dcterms:creator and dcterms:contributor."
 msgstr ""
+"Es ist nun möglich, Eigenschaften in Referenzen zusammenzufassen, zum "
+"Beispiel um eine Liste von Personen aus den Eigenschaften dcterms:creator "
+"und dcterms:contributor zu erhalten."
 
 #: data/scripts/upgrade.php:441
-msgid "Warning: the name of the source properties or classes \"term\" has been replace by \"fields\" in pages, so check your theme templates if you updated the default ones of the module."
+msgid ""
+"Warning: the name of the source properties or classes \"term\" has been "
+"replace by \"fields\" in pages, so check your theme templates if you updated "
+"the default ones of the module."
 msgstr ""
+"Achtung: Der Name der Quelleigenschaften oder -klassen \"term\" wurde in den "
+"Seiten durch \"fields\" ersetzt. Prüfen Sie daher die Vorlagen Ihres Themes, "
+"wenn Sie die Standardvorlagen des Moduls angepasst haben."
 
 #: data/scripts/upgrade.php:445
-msgid "It is possible now to get a specific number of initials, for example to get the list of years from standard dates."
+msgid ""
+"It is possible now to get a specific number of initials, for example to get "
+"the list of years from standard dates."
 msgstr ""
+"Es ist nun möglich, eine bestimmte Anzahl von Anfangszeichen zu erhalten, "
+"zum Beispiel um die Liste der Jahre aus Standarddaten zu erhalten."
 
 #: data/scripts/upgrade.php:452
-msgid "Many improvements were done to output references and facets a lot more quickly, in particular for big bases."
+msgid ""
+"Many improvements were done to output references and facets a lot more "
+"quickly, in particular for big bases."
 msgstr ""
+"Zahlreiche Verbesserungen ermöglichen eine deutlich schnellere Ausgabe von "
+"Referenzen und Facetten, insbesondere bei großen Datenbanken."
 
 #: data/scripts/upgrade.php:486
-msgid "Because of the integration of block templates in Omeka S v4.1, you should move custom templates before upgrading the module: move following files from directory \"view/common/block-layout/\" to \"view/common/block-template/\" of each theme, except the default files \"reference.phtml\" and \"reference-tree.phtml\". Then, you should add all templates from the directory \"view/common/block-template/\" at the bottom of the file \"config/theme.ini\" of each theme, for example `block_templates.reference.reference-index = \"Reference index custom\"`. Matching files: {json}"
+msgid ""
+"Because of the integration of block templates in Omeka S v4.1, you should "
+"move custom templates before upgrading the module: move following files from "
+"directory \"view/common/block-layout/\" to \"view/common/block-template/\" "
+"of each theme, except the default files \"reference.phtml\" and \"reference-"
+"tree.phtml\". Then, you should add all templates from the directory \"view/"
+"common/block-template/\" at the bottom of the file \"config/theme.ini\" of "
+"each theme, for example `block_templates.reference.reference-index = "
+"\"Reference index custom\"`. Matching files: {json}"
 msgstr ""
+"Aufgrund der Integration der Blockvorlagen in Omeka S v4.1 sollten Sie "
+"eigene Vorlagen vor der Aktualisierung des Moduls verschieben: Verschieben "
+"Sie die folgenden Dateien in jedem Theme aus dem Verzeichnis \"view/common/"
+"block-layout/\" nach \"view/common/block-template/\", außer den "
+"Standarddateien \"reference.phtml\" und \"reference-tree.phtml\". Fügen Sie "
+"dann alle Vorlagen aus dem Verzeichnis \"view/common/block-template/\" am "
+"Ende der Datei \"config/theme.ini\" jedes Themes hinzu, zum Beispiel "
+"`block_templates.reference.reference-index = \"Reference index custom\"`. "
+"Betroffene Dateien: {json}"
 
 #: data/scripts/upgrade.php:525
-msgid "The block Reference Index was replaced by a template layout of block Reference. You may check pages: {json}"
+msgid ""
+"The block Reference Index was replaced by a template layout of block "
+"Reference. You may check pages: {json}"
 msgstr ""
+"Der Block \"Reference Index\" wurde durch eine Layoutvorlage des Blocks "
+"\"Reference\" ersetzt. Prüfen Sie die Seiten: {json}"
 
 #: data/scripts/upgrade.php:542
-msgid "The default heading is now <h2>. Check your theme if you customized it. You may check pages: {json}"
+msgid ""
+"The default heading is now <h2>. Check your theme if you customized it. You "
+"may check pages: {json}"
 msgstr ""
+"Die Standardüberschrift ist nun <h2>. Prüfen Sie Ihr Theme, wenn Sie es "
+"angepasst haben. Prüfen Sie die Seiten: {json}"
 
 #: data/scripts/upgrade.php:591
-msgid "The option \"heading\" was removed from block Reference and replaced by a block Heading (if module Block Plus is present) or Html. Remove it in the following files before upgrade and automatic conversion: {json}"
+msgid ""
+"The option \"heading\" was removed from block Reference and replaced by a "
+"block Heading (if module Block Plus is present) or Html. Remove it in the "
+"following files before upgrade and automatic conversion: {json}"
 msgstr ""
+"Die Option \"heading\" wurde aus dem Block \"Reference\" entfernt und durch "
+"einen Block \"Heading\" (wenn das Modul Block Plus vorhanden ist) oder "
+"\"Html\" ersetzt. Entfernen Sie sie vor der Aktualisierung und der "
+"automatischen Umwandlung in den folgenden Dateien: {json}"
 
 #: data/scripts/upgrade.php:700
-msgid "The setting \"template\" was moved to the new block layout settings available since Omeka S v4.1. You may check pages for styles: {json}"
+msgid ""
+"The setting \"template\" was moved to the new block layout settings "
+"available since Omeka S v4.1. You may check pages for styles: {json}"
 msgstr ""
+"Die Einstellung \"template\" wurde in die neuen Block-Layout-Einstellungen "
+"verschoben, die seit Omeka S v4.1 verfügbar sind. Prüfen Sie die Seiten auf "
+"ihre Stile: {json}"
 
 #: data/scripts/upgrade.php:710
-msgid "The option \"heading\" was removed from block Reference. New block \"Heading\" (if module Block Plus is present) or \"Html\" was prepended to all blocks that had a filled heading. You may check pages for styles: {json}"
+msgid ""
+"The option \"heading\" was removed from block Reference. New block "
+"\"Heading\" (if module Block Plus is present) or \"Html\" was prepended to "
+"all blocks that had a filled heading. You may check pages for styles: {json}"
 msgstr ""
+"Die Option \"heading\" wurde aus dem Block \"Reference\" entfernt. Allen "
+"Blöcken mit ausgefüllter Überschrift wurde ein neuer Block \"Heading\" (wenn "
+"das Modul Block Plus vorhanden ist) oder \"Html\" vorangestellt. Prüfen Sie "
+"die Seiten auf ihre Stile: {json}"
 
 #: data/scripts/upgrade.php:720
 msgid "A template has been added to display references as list/grid (mansory)."
 msgstr ""
+"Eine Vorlage zur Anzeige der Referenzen als Liste oder Raster (Mauerwerk) "
+"wurde hinzugefügt."
 
 #: data/scripts/upgrade.php:736
-msgid "The references with single or fallback locales was removed for now due to complex maintainability. The listing of existing references may be different when values have multiple languages. The feature could be reimplemented in a future version."
+msgid ""
+"The references with single or fallback locales was removed for now due to "
+"complex maintainability. The listing of existing references may be different "
+"when values have multiple languages. The feature could be reimplemented in a "
+"future version."
 msgstr ""
+"Die Referenzen mit einzelnen oder Ersatzsprachen wurden wegen der "
+"aufwendigen Wartung vorerst entfernt. Die Auflistung bestehender Referenzen "
+"kann abweichen, wenn Werte mehrere Sprachen haben. Die Funktion könnte in "
+"einer künftigen Version wieder eingeführt werden."
 
 #: data/scripts/upgrade.php:743
-msgid "A new {link}admin page{link_end} is available to browse all references (properties and classes) with their counts and values."
+msgid ""
+"A new {link}admin page{link_end} is available to browse all references "
+"(properties and classes) with their counts and values."
 msgstr ""
+"Eine neue {link}Verwaltungsseite{link_end} ermöglicht das Durchsuchen aller "
+"Referenzen (Eigenschaften und Klassen) mit ihrer Anzahl und ihren Werten."
 
 #: data/scripts/upgrade.php:792
-msgid "Flattened {count} reference block(s) still using the legacy \"args\"/\"options\" structure."
+msgid ""
+"Flattened {count} reference block(s) still using the legacy \"args\"/"
+"\"options\" structure."
 msgstr ""
+"{count} Referenzblock/-blöcke mit der alten Struktur \"args\"/\"options\" "
+"wurden vereinfacht."
 
-#: Module.php:99
-msgid "The php extension \"intl\" is recommended to fix issues with diacritic letters."
+#: data/scripts/upgrade.php:815
+msgid ""
+"The count of the references of a property (pages of browse and index) is now "
+"the number of distinct values, no more the number of values: the totals may "
+"be lower, without loss of data. The properties with only uris or linked "
+"resources do not display 0 anymore. For a class, a template or an item set, "
+"it is the number of distinct titles. The total of each reference counts each "
+"resource once, like a search engine. The number of resources is available "
+"with the method countResources()."
 msgstr ""
+"Die Anzahl der Referenzen einer Eigenschaft (Übersichts- und Indexseiten) "
+"ist nun die Anzahl der unterschiedlichen Werte und nicht mehr die Anzahl der "
+"Werte: Die Summen können niedriger sein, ohne Datenverlust. Eigenschaften "
+"mit nur URIs oder verknüpften Ressourcen zeigen nicht mehr 0 an. Für eine "
+"Klasse, eine Vorlage oder eine Sammlung ist es die Anzahl der "
+"unterschiedlichen Titel. Die Summe jeder Referenz zählt jede Ressource nur "
+"einmal, wie eine Suchmaschine. Die Anzahl der Ressourcen ist mit der Methode "
+"countResources() verfügbar."
+
+#: data/scripts/upgrade.php:889
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) was enabled by "
+"default. It is removed from these sites, where it is not linked: {sites}. "
+"Use a page with a block Reference instead."
+msgstr ""
+"Die veraltete Seite der Schlagwörter (/s/slug/reference) war standardmäßig "
+"aktiviert. Sie wurde von diesen Websites entfernt, auf denen sie nicht "
+"verlinkt ist: {sites}. Verwenden Sie stattdessen eine Seite mit einem Block "
+"Referenz."
+
+#: data/scripts/upgrade.php:896
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) is kept in these "
+"sites, where it is linked: {sites}. Replace it by a page with a block "
+"Reference."
+msgstr ""
+"Die veraltete Seite der Schlagwörter (/s/slug/reference) bleibt auf diesen "
+"Websites erhalten, auf denen sie verlinkt ist: {sites}. Ersetzen Sie sie "
+"durch eine Seite mit einem Block Referenz."
+
+#: data/scripts/upgrade.php:912
+msgid ""
+"The references of the blocks that are slow to compute are prepared in "
+"background. The lifetime of the cache can be set in the config of the module."
+msgstr ""
+"Die Referenzen der Blöcke, deren Berechnung langsam ist, werden im "
+"Hintergrund vorbereitet. Die Lebensdauer des Caches kann in der "
+"Konfiguration des Moduls eingestellt werden."
+
+#: Module.php:101
+msgid ""
+"The php extension \"intl\" is recommended to fix issues with diacritic "
+"letters."
+msgstr ""
+"Die PHP-Erweiterung \"intl\" wird empfohlen, um Probleme mit diakritischen "
+"Zeichen zu beheben."
+
+#: Module.php:139
+msgid "The cache of the references was cleared."
+msgstr "Der Cache der Referenzen wurde geleert."
+
+#: src/Job/WarmCache.php:63
+msgid "Reference block #{block_id}: cache prepared in {duration} seconds."
+msgstr "Referenzblock #{block_id}: Cache in {duration} Sekunden vorbereitet."
 
 #: src/Form/SiteSettingsFieldset.php:15 src/Site/BlockLayout/Reference.php:35
 msgid "Reference"
@@ -236,65 +416,96 @@ msgstr "Referenz"
 
 #: src/Form/SiteSettingsFieldset.php:31
 msgid "Title of the page [deprecated: use page block]"
-msgstr ""
+msgstr "Titel der Seite [veraltet: Seitenblock verwenden]"
 
 #: src/Form/SiteSettingsFieldset.php:43
 msgid "Resources to link [deprecated: use page block]"
-msgstr ""
+msgstr "Zu verlinkende Ressourcen [veraltet: Seitenblock verwenden]"
 
 #: src/Form/SiteSettingsFieldset.php:44 src/Form/ReferenceTreeFieldset.php:71
 #: src/Form/ReferenceFieldset.php:69
 msgid "value_options"
-msgstr ""
+msgstr "value_options"
 
 #: src/Form/SiteSettingsFieldset.php:51 src/Form/ReferenceTreeFieldset.php:78
 #: src/Form/ReferenceFieldset.php:76
 msgid "Digital objects"
-msgstr ""
+msgstr "Digitale Objekte"
 
 #: src/Form/SiteSettingsFieldset.php:64
 msgid "Display [deprecated: use page block]"
-msgstr ""
+msgstr "Anzeige [veraltet: Seitenblock verwenden]"
 
 #: src/Form/SiteSettingsFieldset.php:67
 msgid "Headings"
-msgstr ""
+msgstr "Überschriften"
 
 #: src/Form/SiteSettingsFieldset.php:68
 msgid "Skip links"
-msgstr ""
+msgstr "Sprunglinks"
 
 #: src/Form/SiteSettingsFieldset.php:69
 msgid "Individual total"
-msgstr ""
+msgstr "Einzelsumme"
 
 #: src/Form/SiteSettingsFieldset.php:70
 msgid "Link to single records"
-msgstr ""
+msgstr "Link zu Einzeldatensätzen"
 
 #: src/Form/SiteSettingsFieldset.php:71 src/Form/ReferenceTreeFieldset.php:152
 #: src/Form/ReferenceFieldset.php:202
 msgid "Custom url for single records"
-msgstr ""
+msgstr "Eigene URL für Einzeldatensätze"
 
 #: src/Form/SiteSettingsFieldset.php:85
-msgid "Reference pages for selected classes and properties [deprecated: use page block]"
+msgid ""
+"Reference pages for selected classes and properties [deprecated: use page "
+"block]"
 msgstr ""
+"Referenzseiten für ausgewählte Klassen und Eigenschaften [veraltet: "
+"Seitenblock verwenden]"
+
+#: src/Form/ConfigForm.php:17
+msgid "Lifetime of the cache of the slow references (hours)"
+msgstr "Lebensdauer des Caches der langsamen Referenzen (Stunden)"
+
+#: src/Form/ConfigForm.php:18
+msgid ""
+"On a big base, the references of the blocks and pages are kept when they "
+"take more than one second to compute, then refreshed in background. Set 0 to "
+"disable the cache."
+msgstr ""
+"Bei einer großen Datenbank werden die Referenzen der Blöcke und Seiten "
+"gespeichert, wenn ihre Berechnung länger als eine Sekunde dauert, und dann "
+"im Hintergrund aktualisiert. 0 deaktiviert den Cache."
+
+#: src/Form/ConfigForm.php:30 src/Form/ConfigForm.php:34
+msgid "Clear the cache"
+msgstr "Cache leeren"
 
 #: src/Form/ReferenceTreeFieldset.php:35 src/Form/ReferenceFieldset.php:40
 msgid "Select properties…"
-msgstr ""
+msgstr "Eigenschaften auswählen…"
 
 #: src/Form/ReferenceTreeFieldset.php:42
 msgid "Static tree of references"
-msgstr ""
+msgstr "Statischer Baum der Referenzen"
 
 #: src/Form/ReferenceTreeFieldset.php:43
 msgid ""
-"Format is: one reference by line, preceded by zero, one or more \"-\" to indicate the hierarchy level.\n"
-"Separate the \"-\" and the reference with a space. Empty lines are not considered.\n"
-"Note: sql does case insensitive searches, so all references should be case-insensitively unique."
+"Format is: one reference by line, preceded by zero, one or more \"-\" to "
+"indicate the hierarchy level.\n"
+"Separate the \"-\" and the reference with a space. Empty lines are not "
+"considered.\n"
+"Note: sql does case insensitive searches, so all references should be case-"
+"insensitively unique."
 msgstr ""
+"Format: eine Referenz pro Zeile, mit null, einem oder mehreren \"-\" davor, "
+"um die Hierarchieebene anzugeben.\n"
+"Trennen Sie die \"-\" und die Referenz durch ein Leerzeichen. Leere Zeilen "
+"werden ignoriert.\n"
+"Hinweis: SQL sucht ohne Beachtung der Groß- und Kleinschreibung, daher "
+"sollten alle Referenzen unabhängig davon eindeutig sein."
 
 #: src/Form/ReferenceTreeFieldset.php:52
 msgid ""
@@ -307,191 +518,262 @@ msgid ""
 "Asia\n"
 "- Japan\n"
 msgstr ""
+"Europa\n"
+"- Frankreich\n"
+"-- Paris\n"
+"- Vereinigtes Königreich\n"
+"-- England\n"
+"--- London\n"
+"Asien\n"
+"- Japan\n"
 
 #: src/Form/ReferenceTreeFieldset.php:70 src/Form/ReferenceFieldset.php:68
 msgid "Browse links are available only for item sets and items."
-msgstr ""
+msgstr "Übersichtslinks sind nur für Sammlungen und Objekte verfügbar."
 
 #: src/Form/ReferenceTreeFieldset.php:91 src/Form/ReferenceFieldset.php:89
 msgid "Search pool query"
-msgstr ""
+msgstr "Suchanfrage für den Bestand"
 
 #: src/Form/ReferenceTreeFieldset.php:92 src/Form/ReferenceFieldset.php:90
-msgid "Restrict references to a particular subset of resources, for example a site."
+msgid ""
+"Restrict references to a particular subset of resources, for example a site."
 msgstr ""
+"Beschränkt die Referenzen auf eine bestimmte Teilmenge von Ressourcen, zum "
+"Beispiel eine Website."
 
 #: src/Form/ReferenceTreeFieldset.php:107
-msgid "The type of query defines how elements are regrouped (see the advanced search)."
+msgid ""
+"The type of query defines how elements are regrouped (see the advanced "
+"search)."
 msgstr ""
+"Der Abfragetyp legt fest, wie die Elemente gruppiert werden (siehe "
+"erweiterte Suche)."
 
 #: src/Form/ReferenceTreeFieldset.php:109
 msgid "Is Exactly"
-msgstr ""
+msgstr "Ist genau"
 
 #: src/Form/ReferenceTreeFieldset.php:110
 msgid "Contains"
-msgstr ""
+msgstr "Enthält"
 
 #: src/Form/ReferenceTreeFieldset.php:123 src/Form/ReferenceFieldset.php:171
 msgid "Link to browse or search engine"
-msgstr ""
+msgstr "Link zur Übersicht oder zur Suchmaschine"
 
 #: src/Form/ReferenceTreeFieldset.php:124 src/Form/ReferenceFieldset.php:172
 msgid "This option is useful when the module Advanced Search is used."
 msgstr ""
+"Diese Option ist nützlich, wenn das Modul Advanced Search verwendet wird."
 
 #: src/Form/ReferenceTreeFieldset.php:126 src/Form/ReferenceFieldset.php:174
 msgid "Search config of the site"
-msgstr ""
+msgstr "Suchkonfiguration der Website"
 
 #: src/Form/ReferenceTreeFieldset.php:138 src/Form/ReferenceFieldset.php:187
 msgid "Direct link for single records"
-msgstr ""
+msgstr "Direkter Link für Einzeldatensätze"
 
 #: src/Form/ReferenceTreeFieldset.php:139 src/Form/ReferenceFieldset.php:188
-msgid "When a reference has only one item, link to it directly instead of to the items/browse page."
+msgid ""
+"When a reference has only one item, link to it directly instead of to the "
+"items/browse page."
 msgstr ""
+"Wenn eine Referenz nur ein Objekt hat, direkt darauf verlinken statt auf die "
+"Objektübersicht."
 
 #: src/Form/ReferenceTreeFieldset.php:153 src/Form/ReferenceFieldset.php:203
-msgid "May be set with modules such Clean Url or Ark. May slow the display when there are many single references."
+msgid ""
+"May be set with modules such Clean Url or Ark. May slow the display when "
+"there are many single references."
 msgstr ""
+"Kann mit Modulen wie Clean Url oder Ark verwendet werden. Kann die Anzeige "
+"verlangsamen, wenn es viele Einzelreferenzen gibt."
 
 #: src/Form/ReferenceTreeFieldset.php:166 src/Form/ReferenceFieldset.php:245
 msgid "Add the total of resources for each reference"
-msgstr ""
+msgstr "Die Summe der Ressourcen für jede Referenz hinzufügen"
 
 #: src/Form/ReferenceTreeFieldset.php:179 src/Form/ReferenceFieldset.php:259
 msgid "Append \"reference\" as argument to query urls for themes"
-msgstr ""
+msgstr "\"reference\" als Argument an die Abfrage-URLs für Themes anhängen"
 
 #: src/Form/ReferenceTreeFieldset.php:192 src/Form/ReferenceFieldset.php:273
 msgid "Add the thumbnail of the first resource"
-msgstr ""
+msgstr "Die Miniatur der ersten Ressource hinzufügen"
 
 #: src/Form/ReferenceTreeFieldset.php:203
 msgid "Expand the tree"
-msgstr ""
+msgstr "Baum aufklappen"
 
 #: src/Form/ReferenceTreeFieldset.php:216
 msgid "Managed as branch"
-msgstr ""
+msgstr "Als Zweig verwaltet"
 
 #: src/Form/ReferenceTreeFieldset.php:217
-msgid "Check this box if the tree is managed as branch (the path is saved with \" :: \" between each branch)."
+msgid ""
+"Check this box if the tree is managed as branch (the path is saved with "
+"\" :: \" between each branch)."
 msgstr ""
+"Aktivieren Sie dieses Kästchen, wenn der Baum als Zweige verwaltet wird (der "
+"Pfad wird mit \" :: \" zwischen den Zweigen gespeichert)."
 
 #: src/Form/ReferenceFieldset.php:48
-#, fuzzy
 msgid "Resource classes"
-msgstr "Index der Referenzen"
+msgstr "Ressourcenklassen"
 
 #: src/Form/ReferenceFieldset.php:57
-#, fuzzy
 msgid "Select resource classes…"
-msgstr "Index der Referenzen"
+msgstr "Ressourcenklassen auswählen…"
 
 #: src/Form/ReferenceFieldset.php:103
 msgid "Filter by language"
-msgstr ""
+msgstr "Nach Sprache filtern"
 
 #: src/Form/ReferenceFieldset.php:104
-msgid "Limit the results to the specified languages. Use \"|\" to separate multiple languages. Use \"||\" for values without language."
+msgid ""
+"Limit the results to the specified languages. Use \"|\" to separate multiple "
+"languages. Use \"||\" for values without language."
 msgstr ""
+"Beschränkt die Ergebnisse auf die angegebenen Sprachen. Verwenden Sie \"|\", "
+"um mehrere Sprachen zu trennen, und \"||\" für Werte ohne Sprache."
 
 #: src/Form/ReferenceFieldset.php:120
 msgid "Alphabetic"
-msgstr ""
+msgstr "Alphabetisch"
 
 #: src/Form/ReferenceFieldset.php:121
 msgid "Total"
-msgstr ""
+msgstr "Gesamt"
 
 #: src/Form/ReferenceFieldset.php:156
 msgid "One page by initial"
-msgstr ""
+msgstr "Eine Seite pro Anfangsbuchstabe"
 
 #: src/Form/ReferenceFieldset.php:157
 msgid "This option is recommended for big lists."
-msgstr ""
+msgstr "Diese Option wird für große Listen empfohlen."
 
 #: src/Form/ReferenceFieldset.php:217
 msgid "Add skiplinks above and below list"
-msgstr ""
+msgstr "Sprunglinks über und unter der Liste hinzufügen"
 
 #: src/Form/ReferenceFieldset.php:231
 msgid "Add first letter as headings between references"
-msgstr ""
+msgstr "Anfangsbuchstaben als Überschriften zwischen den Referenzen hinzufügen"
 
 #: src/Form/ReferenceFieldset.php:285
 msgid "Maximum resources to display by reference"
-msgstr ""
+msgstr "Maximale Anzahl der angezeigten Ressourcen pro Referenz"
 
 #: src/Form/ReferenceFieldset.php:286
-msgid "For example, display the items by subject. Let 0 to display a simple list. Maximum is 1024."
+msgid ""
+"For example, display the items by subject. Let 0 to display a simple list. "
+"Maximum is 1024."
 msgstr ""
+"Zum Beispiel die Objekte nach Schlagwort anzeigen. 0 für eine einfache "
+"Liste. Höchstens 1024."
 
 #: src/Form/ReferenceFieldset.php:303
 msgid "Subject values"
-msgstr ""
+msgstr "Werte als Subjekt"
 
 #: src/Form/ReferenceFieldset.php:304
-msgid "Allow to list related resources. For example, in a library where there are items of types \"Authors\" and \"Documents\", and if the creator of the documents are linked resources, then select \"Creator\" to see the list of documents by author. This option is skipped when option \"max by reference\" is used."
+msgid ""
+"Allow to list related resources. For example, in a library where there are "
+"items of types \"Authors\" and \"Documents\", and if the creator of the "
+"documents are linked resources, then select \"Creator\" to see the list of "
+"documents by author. This option is skipped when option \"max by reference\" "
+"is used."
 msgstr ""
+"Ermöglicht das Auflisten verknüpfter Ressourcen. Zum Beispiel in einer "
+"Bibliothek mit Objekten der Typen \"Autoren\" und \"Dokumente\": Wenn die "
+"Urheber der Dokumente verknüpfte Ressourcen sind, wählen Sie \"Urheber\", um "
+"die Liste der Dokumente nach Autor zu sehen. Diese Option wird ignoriert, "
+"wenn die Option \"max by reference\" verwendet wird."
 
 #: src/Form/ReferenceFieldset.php:312
 msgid "Select a property…"
-msgstr ""
+msgstr "Eigenschaft auswählen…"
 
 #: src/Site/BlockLayout/ReferenceTree.php:35
-#, fuzzy
 msgid "Reference tree"
-msgstr "Referenz"
+msgstr "Referenzbaum"
 
 #: src/Site/BlockLayout/Reference.php:54
-msgid "To create references, there must be one or more properties or resource classes."
+msgid ""
+"To create references, there must be one or more properties or resource "
+"classes."
 msgstr ""
+"Um Referenzen zu erstellen, muss es eine oder mehrere Eigenschaften oder "
+"Ressourcenklassen geben."
 
-#: src/Stdlib/References.php:433
-msgid "This output format is deprecated. Set a string key to metadata to use the new format or append option \"single_reference_format\" to remove this warning."
+#: src/Stdlib/References.php:555
+msgid ""
+"This output format is deprecated. Set a string key to metadata to use the "
+"new format or append option \"single_reference_format\" to remove this "
+"warning."
 msgstr ""
+"Dieses Ausgabeformat ist veraltet. Setzen Sie einen Textschlüssel für die "
+"Metadaten, um das neue Format zu verwenden, oder fügen Sie die Option "
+"\"single_reference_format\" hinzu, um diese Warnung zu entfernen."
 
-#: src/Stdlib/References.php:781
-msgid "To get references, to pass the option \"values\" as main key is deprecated. it should be set as a sub-key of filters."
+#: src/Stdlib/References.php:966
+msgid ""
+"To get references, to pass the option \"values\" as main key is deprecated. "
+"it should be set as a sub-key of filters."
 msgstr ""
+"Die Option \"values\" als Hauptschlüssel zu übergeben ist veraltet, um "
+"Referenzen zu erhalten. Sie sollte als Unterschlüssel von \"filters\" "
+"gesetzt werden."
 
-#: src/Stdlib/References.php:788
-msgid "To get references, to pass the option \"data\" as main key is deprecated in favor of \"data_type\"."
+#: src/Stdlib/References.php:973
+msgid ""
+"To get references, to pass the option \"data\" as main key is deprecated in "
+"favor of \"data_type\"."
 msgstr ""
+"Die Option \"data\" als Hauptschlüssel zu übergeben ist zugunsten von "
+"\"data_type\" veraltet, um Referenzen zu erhalten."
 
-#: src/Stdlib/References.php:795
-msgid "To get references, to pass the option \"datatypes\" in filters is deprecated in favor of \"data_types\"."
+#: src/Stdlib/References.php:980
+msgid ""
+"To get references, to pass the option \"datatypes\" in filters is deprecated "
+"in favor of \"data_types\"."
 msgstr ""
+"Die Option \"datatypes\" in den Filtern zu übergeben ist zugunsten von "
+"\"data_types\" veraltet, um Referenzen zu erhalten."
 
-#: src/Stdlib/References.php:889
-msgid "To get references, the empty string as option for languages is deprecated in favor of null or the string \"null\"."
+#: src/Stdlib/References.php:1075
+msgid ""
+"To get references, the empty string as option for languages is deprecated in "
+"favor of null or the string \"null\"."
 msgstr ""
+"Die leere Zeichenkette als Option für die Sprachen ist zugunsten von null "
+"oder der Zeichenkette \"null\" veraltet, um Referenzen zu erhalten."
 
-#: src/Stdlib/References.php:932
-msgid "The order for facets is \"by a list of values\", but no values are defined."
+#: src/Stdlib/References.php:1124
+msgid ""
+"The order for facets is \"by a list of values\", but no values are defined."
 msgstr ""
+"Die Reihenfolge der Facetten ist \"nach einer Werteliste\", aber es sind "
+"keine Werte definiert."
 
-#: src/Stdlib/References.php:2845
+#: src/Stdlib/References.php:3039
 msgid "Owners"
-msgstr ""
+msgstr "Eigentümer"
 
-#: src/Stdlib/References.php:2847
+#: src/Stdlib/References.php:3041
 msgid "Access"
-msgstr ""
+msgstr "Zugriff"
 
-#: config/module.config.php:37
-#, fuzzy
+#: config/module.config.php:41
 msgid "Reference grid"
-msgstr "Referenz"
+msgstr "Referenzraster"
 
-#: config/module.config.php:38
-#, fuzzy
+#: config/module.config.php:42
 msgid "Reference (index)"
-msgstr "Index der Referenzen"
+msgstr "Referenz (Index)"
 
 #, fuzzy
 #~| msgid "There is no references for \"%s\"."
