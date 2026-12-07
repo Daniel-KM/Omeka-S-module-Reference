@@ -444,6 +444,53 @@ class References
     }
 
     /**
+     * Get the list and the initials of fields with the options of a display.
+     *
+     * The display and the job that prepares the cache use the same options, so
+     * the same results.
+     *
+     * @return array The keys "list", "initials" and "options", the prepared
+     * options with the option "first" as requested by the display.
+     */
+    public function listForDisplay($fields, array $query, array $options): array
+    {
+        $options['initial'] = !empty($options['initial']) || !empty($options['skiplinks']) || !empty($options['headings']);
+        $options['first'] = !empty($options['first']) || !empty($options['link_to_single']);
+        $firstId = $options['first'];
+
+        // Add first id if there is a property for subject values.
+        unset($options['subject_property_id'], $options['subject_property_term']);
+        if (!empty($options['subject_property'])) {
+            $propertyId = $this->easyMeta->propertyId($options['subject_property']);
+            if ($propertyId) {
+                $options['first'] = true;
+                $options['subject_property'] = [
+                    'id' => $propertyId,
+                    'term' => $this->easyMeta->propertyTerm($propertyId),
+                ];
+            } else {
+                unset($options['subject_property']);
+            }
+        }
+
+        // To display a thumbnail, the first resource is needed.
+        $options['first'] = $options['first'] || !empty($options['thumbnail']);
+
+        $this->__invoke($fields, $query, $options);
+        $list = $this->list();
+        $initials = $options['initial'] ? $this->initials() : [];
+
+        $options = $this->getOptions() + $options;
+        $options['first'] = $firstId;
+
+        return [
+            'list' => $list,
+            'initials' => $initials,
+            'options' => $options,
+        ];
+    }
+
+    /**
      * @return array Associative array with total and first record ids.
      */
     public function list(): array

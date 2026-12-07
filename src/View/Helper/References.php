@@ -224,41 +224,10 @@ class References extends AbstractHelper
      */
     public function displayListForFields($fields, ?array $query = [], ?array $options = []): string
     {
-        $query = $query ?: [];
-        $options = $options ?: [];
-
-        $options['initial'] = @$options['initial'] || @$options['skiplinks'] || @$options['headings'];
-        $options['first'] = @$options['first'] || @$options['link_to_single'];
-
-        // Add first id if there is a property for subject values.
-        $firstId = $options['first'];
-        unset($options['subject_property_id'], $options['subject_property_term']);
-        if (!empty($options['subject_property'])) {
-            /** @var \Common\View\Helper\EasyMeta $easyMeta */
-            $easyMeta = $this->getView()->easyMeta();
-            $propertyId = $easyMeta->propertyId($options['subject_property']);
-            if ($propertyId) {
-                $options['first'] = true;
-                $options['subject_property'] = [
-                    'id' => $propertyId,
-                    'term' => $easyMeta->propertyTerm($propertyId),
-                ];
-            } else {
-                unset($options['subject_property']);
-            }
-        }
-
-        // To display a thumbnail, the first resource is needed.
-        $options['first'] = @$options['first'] || @$options['thumbnail'];
-
-        $ref = $this->references->__invoke($fields, $query, $options);
-        $list = $ref->list();
-        $initials = $options['initial'] ? $ref->initials() : [];
-
-        $options = $ref->getOptions() + $options;
-
-        // Keep original option for key first.
-        $options['first'] = $firstId;
+        $result = $this->references->listForDisplay($fields, $query ?: [], $options ?: []);
+        $list = $result['list'];
+        $initials = $result['initials'];
+        $options = $result['options'];
 
         /** @var \AdvancedSearch\Api\Representation\SearchConfigRepresentation $searchConfig */
         $plugins = $this->getView()->getHelperPluginManager();
