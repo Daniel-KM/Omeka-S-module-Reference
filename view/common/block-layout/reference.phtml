@@ -11,14 +11,12 @@ $plugins = $this->getHelperPluginManager();
 $translate = $plugins->get('translate');
 $references = $plugins->get('references');
 
-// The new format is used in block, but there is only one list of fields.
-// If total is not correct, reindex the references in main settings.
-$total = $references->count($fields, $query, $options)['fields'];
+$html = $references->displayListForFields($fields, $query, $options);
 ?>
 
 <div class="block block-reference reference-block">
-    <?php if ($total): ?>
-    <?= $references->displayListForFields($fields, $query, $options) ?>
+    <?php if ($html): ?>
+    <?= $html ?>
     <?php else: ?>
     <p><?= $translate('There is no references.') ?></p>
     <?php endif; ?>

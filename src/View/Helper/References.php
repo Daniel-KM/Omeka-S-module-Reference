@@ -202,7 +202,7 @@ class References extends AbstractHelper
      * - skiplinks (bool): Add the list of letters at top and bottom of the page
      * - headings (bool): Add each letter as headers
      * - subject_property (string|int): property to use for second level list
-     * @return string Html list.
+     * @return string Html list, or an empty string when there is no reference.
      */
     public function displayListForFields($fields, ?array $query = [], ?array $options = []): string
     {
@@ -256,7 +256,9 @@ class References extends AbstractHelper
 
         $html = '';
         foreach ($list as $keyField => $result) {
-            if (empty($fields[$keyField])) {
+            if (empty($fields[$keyField])
+                || (empty($result['o:references']) && empty($initials[$keyField]['o:references']))
+            ) {
                 continue;
             }
             $html .= $this->getView()->partial($template, [
