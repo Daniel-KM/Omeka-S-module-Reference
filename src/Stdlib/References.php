@@ -218,7 +218,10 @@ class References
     protected $rawOptions = [];
 
     /**
-     * @var bool
+     * The option "cache": false, true, or "defer" to prepare in a job a missing
+     * list that is probably slow.
+     *
+     * @var bool|string
      */
     protected $useCache = false;
 
@@ -403,7 +406,7 @@ class References
     public function setOptions(?array $options): self
     {
         // The option "cache" allows to keep results that are slow to compute.
-        $this->useCache = !empty($options['cache']);
+        $this->useCache = empty($options['cache']) ? false : ($options['cache'] === 'defer' ? 'defer' : true);
         unset($options['cache']);
         $this->rawOptions = $options ?? [];
         $this->options = $this->prepareOptions($options);
@@ -719,6 +722,8 @@ class References
     /**
      * Get a result from the cache, when it is enabled and allowed for the user.
      *
+     * @throws PendingResultsException When the result is prepared in a job.
+     *
      * The users who can view only their own private resources have their own
      * results, so they are not cached.
      */
@@ -746,7 +751,9 @@ class References
             'query' => $this->query,
             'options' => $options,
         ];
-        return $this->resultsCache->get($method, $args, $visibility, $compute);
+        // Only the lists are displayed with a message when they are pending.
+        $defer = $this->useCache === 'defer' && in_array($method, ['list', 'initials'], true);
+        return $this->resultsCache->get($method, $args, $visibility, $compute, $defer);
     }
 
     protected function isViewAll(): bool

@@ -70,7 +70,7 @@ class ReferenceController extends AbstractActionController
             'page' => 1,
             'sort_by' => 'alphabetic',
             'sort_order' => 'ASC',
-            'cache' => true,
+            'cache' => 'defer',
         ];
 
         $output = $this->params('output');
