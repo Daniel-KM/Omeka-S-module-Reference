@@ -217,7 +217,7 @@ class ResultsCache
         if (!$claimed) {
             return;
         }
-        $job = $this->dispatcher->dispatch(RebuildCache::class, ['key' => $key]);
+        $job = $this->dispatcher->dispatch(RebuildCache::class, ['keys' => [$key]]);
         $this->connection->update('reference_cache', ['job_id' => $job ? $job->getId() : null], ['id' => $key]);
     }
 
