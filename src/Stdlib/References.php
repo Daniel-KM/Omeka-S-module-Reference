@@ -581,12 +581,12 @@ class References
     }
 
     /**
-     * Count the total of distinct values for a property, a class, a template or
-     * an item set.
+     * Count the references of a property, a class, a template or an item set.
      *
-     * If total is not correct, reindex the references in main settings.
+     * The references are the headings of the list, so the distinct values for a
+     * property and the distinct titles for a class, a template or an item set.
      *
-     * @return int[] The number of references for each type, according to query.
+     * @return int[] The number of references for each field, according to query.
      */
     public function count(): array
     {
@@ -2670,9 +2670,7 @@ class References
     }
 
     /**
-     * Count the total of distinct values for a list of resource classes.
-     *
-     * @return int The number of references for each type, according to query.
+     * Count the distinct titles for a list of resource classes.
      */
     protected function countForResourceClasses(array $resourceClassIds): int
     {
@@ -2685,10 +2683,7 @@ class References
         $expr = $qb->expr();
 
         $qb
-            ->select(
-                'COUNT(resource.id)'
-            )
-            ->distinct()
+            ->select('COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->andWhere($expr->in('resource.resource_class_id', ':resource_classes'))
             ->setParameter('resource_classes', $resourceClassIds, Connection::PARAM_INT_ARRAY);
@@ -2696,15 +2691,14 @@ class References
         $this
             ->filterByResourceType($qb)
             ->filterByVisibility($qb, 'resource_classes')
+            ->filterByBeginOrEnd($qb, 'resource.title')
             ->searchQuery($qb);
 
         return (int) $qb->execute()->fetchOne();
     }
 
     /**
-     * Count the total of distinct values for a list of resource templates.
-     *
-     * @return int The number of references for each type, according to query.
+     * Count the distinct titles for a list of resource templates.
      */
     protected function countForResourceTemplates(array $resourceTemplateIds): int
     {
@@ -2717,10 +2711,7 @@ class References
         $expr = $qb->expr();
 
         $qb
-            ->select(
-                'COUNT(resource.id)'
-            )
-            ->distinct()
+            ->select('COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->andWhere($expr->in('resource.resource_template_id', ':resource_templates'))
             ->setParameter('resource_templates', $resourceTemplateIds, Connection::PARAM_INT_ARRAY);
@@ -2728,15 +2719,14 @@ class References
         $this
             ->filterByResourceType($qb)
             ->filterByVisibility($qb, 'resource_templates')
+            ->filterByBeginOrEnd($qb, 'resource.title')
             ->searchQuery($qb);
 
         return (int) $qb->execute()->fetchOne();
     }
 
     /**
-     * Count the total of distinct values for a list of item sets.
-     *
-     * @return int The number of references for each type, according to query.
+     * Count the distinct titles for a list of item sets.
      */
     protected function countForItemSets(array $itemSetIds): int
     {
@@ -2753,10 +2743,7 @@ class References
         }
 
         $qb
-            ->select(
-                'COUNT(resource.id)'
-            )
-            ->distinct()
+            ->select('COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->innerJoin('resource', 'item', 'res', $expr->eq('res.id', 'resource.id'))
             // See \Omeka\Api\Adapter\ItemAdapter::buildQuery()
@@ -2765,6 +2752,7 @@ class References
 
         $this
             ->filterByVisibility($qb, 'item_sets')
+            ->filterByBeginOrEnd($qb, 'resource.title')
             ->searchQuery($qb);
 
         return (int) $qb->execute()->fetchOne();
