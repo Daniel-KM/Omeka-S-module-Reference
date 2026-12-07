@@ -994,8 +994,6 @@ class References
         // operators.
 
         $qb
-            // "Distinct" avoids to count duplicate values in properties in a
-            // resource: we count resources, not properties.
             ->distinct()
             ->from('value', 'value')
             ->where($expr->in('value.property_id', ':properties'))
@@ -1130,12 +1128,14 @@ class References
             }
         }
 
+        // The resources are counted once, even with duplicate values, like the
+        // documents of a search engine.
         if ($this->optionsCurrent['output'] !== 'values') {
             $countColumn = $needsResourceJoin
                 ? 'resource.id'
                 : 'value.resource_id';
             $qb
-                ->addSelect("COUNT($countColumn) AS total");
+                ->addSelect("COUNT(DISTINCT $countColumn) AS total");
         }
 
         return $this
@@ -1179,7 +1179,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1228,7 +1228,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1284,7 +1284,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1337,7 +1337,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1391,7 +1391,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(value.resource_id) AS total');
+                ->addSelect('COUNT(DISTINCT value.resource_id) AS total');
         }
 
         $qb
@@ -1454,7 +1454,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1500,7 +1500,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1559,7 +1559,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1618,7 +1618,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1664,7 +1664,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
@@ -1720,7 +1720,7 @@ class References
 
         if ($this->optionsCurrent['output'] !== 'values') {
             $qb
-                ->addSelect('COUNT(resource.id) AS total');
+                ->addSelect('COUNT(DISTINCT resource.id) AS total');
         }
 
         $qb
