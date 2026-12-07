@@ -32,9 +32,12 @@ class ResultsCache
     const MIN_DURATION = 1.0;
 
     /**
-     * Delay during which an outdated result is used while it is rebuilt.
+     * Duration after which a job that is still running is considered dead.
+     *
+     * Without the module JobQueue, a job killed by the server keeps the status
+     * "in progress", so its result is never rebuilt without this delay.
      */
-    const REBUILD_DELAY = 600;
+    const JOB_TIMEOUT = 86400;
 
     /**
      * Age of the results removed when a result is written, in seconds.
@@ -108,29 +111,27 @@ class ResultsCache
         $key = $this->key($method, $args, $visibility);
         $args = ['method' => $method, 'visibility' => $visibility] + $args;
         $row = $this->read($key);
-        $now = time();
 
         // A result prepared in a job is stored as null.
-        if ($row && $row['data'] === null) {
-            if (!$this->refresh && $row['created'] >= $now - self::REBUILD_DELAY) {
-                if ($defer) {
-                    throw new PendingResultsException();
+        if ($row && $row['data'] === null && !$this->refresh) {
+            if ($defer) {
+                if (!$this->isRebuilding($row)) {
+                    // The job ended without result, so it is dispatched again.
+                    $this->rebuild($key, $row['job_id']);
                 }
-                return $compute();
+                throw new PendingResultsException();
             }
-            // The job did not finish.
-            $this->delete($key);
-            $row = null;
+            return $compute();
         }
 
-        if ($row && $this->refresh && $row['created'] < $now - $this->lifetime) {
+        $isOutdated = $row && $row['created'] < time() - $this->lifetime;
+        if ($row && ($row['data'] === null || ($isOutdated && $this->refresh))) {
             $row = null;
         }
         if ($row) {
-            if ($row['created'] < $now - $this->lifetime) {
-                // Other requests use the outdated result during the rebuild.
-                $this->touch($key, $now - $this->lifetime + min(self::REBUILD_DELAY, $this->lifetime));
-                $this->dispatcher->dispatch(RebuildCache::class, ['key' => $key]);
+            // Other requests use the outdated result during the rebuild.
+            if ($isOutdated && !$this->isRebuilding($row)) {
+                $this->rebuild($key, $row['job_id']);
             }
             return $row['data'];
         }
@@ -138,7 +139,7 @@ class ResultsCache
         if ($defer && !$this->refresh && $this->isSlowGroup($this->group($args))) {
             // Only the request that registers the result dispatches the job.
             if ($this->writePending($key, $args)) {
-                $this->dispatcher->dispatch(RebuildCache::class, ['key' => $key]);
+                $this->rebuild($key, null);
             }
             throw new PendingResultsException();
         }
@@ -177,6 +178,47 @@ class ResultsCache
     }
 
     /**
+     * Check if the job that rebuilds a result is waiting or running.
+     *
+     * The job is followed by its status, so a long queue of jobs, for example
+     * with the module JobQueue, does not dispatch the job again.
+     */
+    protected function isRebuilding(array $row): bool
+    {
+        if ($row['job_id'] === null) {
+            return false;
+        }
+        // The job is being dispatched by another request.
+        if ($row['job_id'] === 0) {
+            return true;
+        }
+        $job = $this->connection
+            ->executeQuery('SELECT `status`, `started` FROM `job` WHERE `id` = ?', [$row['job_id']])
+            ->fetchAssociative();
+        if (!$job || !in_array($job['status'], ['starting', 'in_progress', 'stopping'], true)) {
+            return false;
+        }
+        return strtotime((string) $job['started']) >= time() - self::JOB_TIMEOUT;
+    }
+
+    /**
+     * Dispatch the job that rebuilds a result, unless another request does.
+     */
+    protected function rebuild(string $key, ?int $previousJobId): void
+    {
+        // Mark the result as being dispatched, only once.
+        $claimed = $this->connection->executeStatement(
+            'UPDATE `reference_cache` SET `job_id` = 0 WHERE `id` = ? AND `job_id` <=> ?',
+            [$key, $previousJobId]
+        );
+        if (!$claimed) {
+            return;
+        }
+        $job = $this->dispatcher->dispatch(RebuildCache::class, ['key' => $key]);
+        $this->connection->update('reference_cache', ['job_id' => $job ? $job->getId() : null], ['id' => $key]);
+    }
+
+    /**
      * Check if a result of a group is kept, so its results are slow.
      */
     public function isSlowGroup(string $group): bool
@@ -187,13 +229,14 @@ class ResultsCache
     }
 
     /**
-     * @return array|null The keys "created" (timestamp), "args" and "data",
-     * null when the result is prepared in a job.
+     * @return array|null The keys "created" (timestamp), "job_id" (the job that
+     * rebuilds it), "args" and "data", null when the result is prepared in a
+     * job.
      */
     public function read(string $key): ?array
     {
         $row = $this->connection
-            ->executeQuery('SELECT `created`, `args`, `data` FROM `reference_cache` WHERE `id` = ?', [$key])
+            ->executeQuery('SELECT `created`, `job_id`, `args`, `data` FROM `reference_cache` WHERE `id` = ?', [$key])
             ->fetchAssociative();
         if (!$row) {
             return null;
@@ -206,6 +249,7 @@ class ResultsCache
         // The date is written by php, so it is compared with php.
         return [
             'created' => (int) strtotime((string) $row['created']),
+            'job_id' => $row['job_id'] === null ? null : (int) $row['job_id'],
             'args' => $args,
             'data' => $data,
         ];

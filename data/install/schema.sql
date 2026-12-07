@@ -2,6 +2,7 @@ CREATE TABLE `reference_cache` (
     `id` VARCHAR(32) NOT NULL,
     `group_key` VARCHAR(32) NOT NULL,
     `created` DATETIME NOT NULL,
+    `job_id` INT DEFAULT NULL,
     `args` LONGTEXT NOT NULL COMMENT '(DC2Type:json)',
     `data` LONGTEXT NOT NULL COMMENT '(DC2Type:json)',
     INDEX `idx_group` (`group_key`),
