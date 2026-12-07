@@ -3,6 +3,7 @@
 namespace Reference\View\Helper;
 
 use Laminas\View\Helper\AbstractHelper;
+use Reference\Stdlib\PendingResultsException;
 use Reference\Stdlib\References as ReferencesService;
 use Reference\Stdlib\ReferenceTree;
 
@@ -224,7 +225,12 @@ class References extends AbstractHelper
      */
     public function displayListForFields($fields, ?array $query = [], ?array $options = []): string
     {
-        $result = $this->references->listForDisplay($fields, $query ?: [], $options ?: []);
+        try {
+            $result = $this->references->listForDisplay($fields, $query ?: [], $options ?: []);
+        } catch (PendingResultsException $e) {
+            $message = $this->getView()->translate('The list is being prepared. Please reload the page in a few minutes.'); // @translate
+            return '<p class="references-pending">' . $this->getView()->escapeHtml($message) . '</p>';
+        }
         $list = $result['list'];
         $initials = $result['initials'];
         $options = $result['options'];

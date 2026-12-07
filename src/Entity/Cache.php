@@ -15,6 +15,10 @@ use Omeka\Entity\AbstractEntity;
  *     name="reference_cache",
  *     indexes={
  *         @Index(
+ *             name="idx_group",
+ *             columns={"group_key"}
+ *         ),
+ *         @Index(
  *             name="idx_created",
  *             columns={"created"}
  *         )
@@ -37,6 +41,20 @@ class Cache extends AbstractEntity
     protected $id;
 
     /**
+     * The hash of the visibility, of the fields and of the query, so the
+     * results of a same block share it.
+     *
+     * @var string
+     *
+     * @Column(
+     *     name="group_key",
+     *     type="string",
+     *     length=32
+     * )
+     */
+    protected $groupKey;
+
+    /**
      * @var DateTime
      *
      * @Column(
@@ -57,7 +75,9 @@ class Cache extends AbstractEntity
     protected $args;
 
     /**
-     * @var array
+     * The result, or null when it is prepared in a job.
+     *
+     * @var array|null
      *
      * @Column(
      *     type="json"
@@ -68,6 +88,11 @@ class Cache extends AbstractEntity
     public function getId()
     {
         return $this->id;
+    }
+
+    public function getGroupKey(): string
+    {
+        return $this->groupKey;
     }
 
     public function setCreated(DateTime $created): self
@@ -92,13 +117,13 @@ class Cache extends AbstractEntity
         return $this->args;
     }
 
-    public function setData(array $data): self
+    public function setData(?array $data): self
     {
         $this->data = $data;
         return $this;
     }
 
-    public function getData(): array
+    public function getData(): ?array
     {
         return $this->data;
     }
