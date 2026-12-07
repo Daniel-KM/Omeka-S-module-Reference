@@ -64,6 +64,19 @@ class Cache extends AbstractEntity
     protected $created;
 
     /**
+     * The job that rebuilds the result, if any, or 0 while it is dispatched.
+     *
+     * @var int|null
+     *
+     * @Column(
+     *     name="job_id",
+     *     type="integer",
+     *     nullable=true
+     * )
+     */
+    protected $jobId;
+
+    /**
      * The method, the visibility, the metadata, the query and the options.
      *
      * @var array
@@ -110,6 +123,11 @@ class Cache extends AbstractEntity
     {
         $this->args = $args;
         return $this;
+    }
+
+    public function getJobId(): ?int
+    {
+        return $this->jobId;
     }
 
     public function getArgs(): array
