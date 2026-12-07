@@ -9,11 +9,11 @@ use Reference\Job\RebuildCache;
 /**
  * Keep the references that are slow to compute, for example on a big base.
  *
- * Only the results that took more than one second are kept, so a small base is
- * always up to date. An outdated result is still returned while a job rebuilds
- * it, so a visitor never waits for the computation, except on the first
- * display. Nothing is removed when a resource is saved, so a result may be
- * outdated until the end of its lifetime, one day by default.
+ * Only the results that took more than a fraction of second are kept, so a
+ * small base is always up to date. An outdated result is still returned while a
+ * job rebuilds it, so a visitor never waits for the computation, except on the
+ * first display. When a resource is saved, the results are marked as outdated,
+ * so they are rebuilt at their next display.
  */
 class ResultsCache
 {
@@ -303,6 +303,24 @@ class ResultsCache
     public function touch(string $key, int $created): void
     {
         $this->connection->update('reference_cache', ['created' => date('Y-m-d H:i:s', $created)], ['id' => $key]);
+    }
+
+    /**
+     * Mark the results as outdated, so they are rebuilt in background.
+     *
+     * The date is set just before the lifetime, not earlier: an old result is
+     * purged on the next write, so the outdated ones would be missing.
+     */
+    public function outdate(): void
+    {
+        if (!$this->lifetime) {
+            return;
+        }
+        $date = date('Y-m-d H:i:s', time() - $this->lifetime - 1);
+        $this->connection->executeStatement(
+            "UPDATE `reference_cache` SET `created` = ? WHERE `created` > ? AND `data` <> 'null'",
+            [$date, $date]
+        );
     }
 
     public function clear(): void

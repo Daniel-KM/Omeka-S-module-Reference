@@ -124,6 +124,11 @@ class Module extends AbstractModule
         }
     }
 
+    public function handleResourceSave(Event $event): void
+    {
+        $this->getServiceLocator()->get('Reference\ResultsCache')->outdate();
+    }
+
     public function handleConfigForm(AbstractController $controller)
     {
         if (!$this->handleConfigFormAuto($controller)) {
@@ -149,6 +154,16 @@ class Module extends AbstractModule
             'api.update.post',
             [$this, 'handleSitePageSave']
         );
+        // The references change with the resources.
+        foreach ([
+            \Omeka\Api\Adapter\ItemAdapter::class,
+            \Omeka\Api\Adapter\ItemSetAdapter::class,
+            \Omeka\Api\Adapter\MediaAdapter::class,
+        ] as $adapter) {
+            foreach (['api.create.post', 'api.update.post', 'api.delete.post', 'api.batch_create.post', 'api.batch_update.post', 'api.batch_delete.post'] as $eventName) {
+                $sharedEventManager->attach($adapter, $eventName, [$this, 'handleResourceSave']);
+            }
+        }
         $sharedEventManager->attach(
             \Omeka\Form\SiteSettingsForm::class,
             'form.add_elements',
