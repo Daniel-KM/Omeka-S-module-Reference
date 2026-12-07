@@ -43,6 +43,14 @@ class ResultsCache
     const JOB_TIMEOUT = 86400;
 
     /**
+     * Delay after which a missing result is computed when its job is waiting.
+     *
+     * With the module JobQueue, the queue may not be processed, so the message
+     * of a pending result would be displayed forever.
+     */
+    const WAIT_DELAY = 600;
+
+    /**
      * Age of the results removed when a result is written, in seconds.
      *
      * The results that are still used are refreshed, so the other ones, for
@@ -117,14 +125,20 @@ class ResultsCache
 
         // A result prepared in a job is stored as null.
         if ($row && $row['data'] === null && !$this->refresh) {
-            if ($defer) {
+            if (!$defer) {
+                return $compute();
+            }
+            if (!$this->isWaitingTooLong($row)) {
                 if (!$this->isRebuilding($row)) {
                     // The job ended without result, so it is dispatched again.
                     $this->rebuild($key, $row['job_id']);
                 }
                 throw new PendingResultsException();
             }
-            return $compute();
+            // The job did not start, so the result is computed and kept here.
+            $data = $compute();
+            $this->write($key, $args, $data);
+            return $data;
         }
 
         $isOutdated = $row && $row['created'] < time() - $this->lifetime;
@@ -202,6 +216,22 @@ class ResultsCache
             return false;
         }
         return strtotime((string) $job['started']) >= time() - self::JOB_TIMEOUT;
+    }
+
+    /**
+     * Check if the job that prepares a missing result has not started yet.
+     */
+    protected function isWaitingTooLong(array $row): bool
+    {
+        if (!$row['job_id']) {
+            return false;
+        }
+        $job = $this->connection
+            ->executeQuery('SELECT `status`, `started` FROM `job` WHERE `id` = ?', [$row['job_id']])
+            ->fetchAssociative();
+        return $job
+            && $job['status'] === 'starting'
+            && strtotime((string) $job['started']) < time() - self::WAIT_DELAY;
     }
 
     /**
