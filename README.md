@@ -80,8 +80,14 @@ site pages when possible.
 
 ### Automatic site pages
 
-The module adds pages for selected resource classes and properties at https://www.example.com/s/my-site/reference.
-Available pages and options can be set in the site settings. Options are:
+This feature is deprecated: use site pages with the block Reference instead.
+
+The module can add pages for selected resource classes and properties at
+https://www.example.com/s/my-site/reference. These pages are disabled by
+default: they are enabled when references are set in the site settings. Since
+version 3.4.67, the default page of the subjects, that was enabled on all sites,
+is removed on upgrade, except on the sites where it is linked in the navigation,
+a menu (module Menu) or a page. Options are:
 
 - Print headings: Print headers for each section (#0-9 and symbols, A, B, etc.).
 - Print skip links: Print skip links at the top and bottom of each page, which
@@ -104,13 +110,34 @@ These contents can be displayed anywhere via the view helper `references()`:
 echo $this->references()->displayListForTerm('dcterms:subject', $query, $options);
 // Get the lists.
 print_r($this->references()->list('dcterms:subject', $query, $options));
-// Get the count.
+// Get the count of references (distinct values, headings of the list).
 echo $this->references()->count('dcterms:subject', $query, $options);
+// Get the count of resources with a reference.
+echo $this->references()->countResources('dcterms:subject', $query, $options);
 // Get the initials (here to get the list of years from iso 8601 values or numeric timestamp).
 print_r($this->references()->initials('dcterms:created', $query, ['initial' => 4]));
 // Get the list of resources related to all subjects.
 print_r($references->list('dcterms:subject', null, ['list_by_max' => 1024]));
 ```
+
+### Cache of the slow lists
+
+On a big base, the lists and the trees of the blocks and the reference pages may
+take seconds or minutes to compute. The results that take more than 0.2 second
+are kept in the table `reference_cache` and refreshed in background, after one
+day by default or when a resource is saved: the previous result is displayed
+until the new one is ready. The results of the blocks are prepared in background
+when a page is saved and on upgrade, so the visitors do not wait for them. When
+a slow list or tree is missing, a message asks to reload the page in a few
+minutes.
+
+The lifetime of the cache can be set in the config of the module, where the
+cache can be cleared too. Set 0 to disable it. The lists of a small base are not
+kept, so they are always up to date.
+
+In a theme, the cache is used with the option `cache`: `true` to keep the slow
+results, or `"defer"` to display a message for a missing slow list. The facets
+of the module [Advanced Search] do not use it.
 
 The references are available via the api in `/api/references` too. Arguments are
 the same than above: the search query + a `metadata` array for the list of
@@ -207,7 +234,8 @@ appended to the query. If you don't want to mix them, you can use the keys
 Options are the same than the view helper:
 
 - `resource_name`: items (default), "item_sets", "media", "resources".
-- `sort_by`: "alphabetic" (default), "count", or any available column.
+- `sort_by`: "alphabetic" (default), "total", "values", or an output column
+  ("val", "first", "initial", "type" or "lang").
 - `sort_order`: "asc" (default) or "desc".
 - `filters`: array Limit values to the specified data. Currently managed:
   - `languages`: list of languages. Values without language are returned with
@@ -367,6 +395,7 @@ Performance fixes were made for Article 19.
 [Reference.zip]: https://gitlab.com/Daniel-KM/Omeka-S-module-Reference/-/releases
 [installing a module]: https://omeka.org/s/docs/user-manual/modules/#installing-modules
 [Common]: https://gitlab.com/Daniel-KM/Omeka-S-module-Common
+[Advanced Search]: https://gitlab.com/Daniel-KM/Omeka-S-module-AdvancedSearch
 [Api Info]: https://gitlab.com/Daniel-KM/Omeka-S-module-ApiInfo
 [Bulk Edit]: https://gitlab.com/Daniel-KM/Omeka-S-module-BulkEdit
 [Bulk Check]: https://gitlab.com/Daniel-KM/Omeka-S-module-BulkCheck
