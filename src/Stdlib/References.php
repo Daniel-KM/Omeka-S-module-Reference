@@ -1028,6 +1028,7 @@ class References
         if ($this->optionsCurrent['filters']['main_types']) {
             $mainTypes = array_intersect_key($mainTypes, $this->optionsCurrent['filters']['main_types']);
         }
+        $mainTypes = $this->filterByLocale($qb, $mainTypes);
 
         // The values should be distinct for each type.
         // Join resource only when needed: visibility filtering (non-admin) or
@@ -1054,28 +1055,15 @@ class References
             : 'COALESCE(' . implode(', ', $mainTypes) . ')';
 
         if ($this->process === 'initials') {
-            if ($this->optionsCurrent['locale']) {
-                $qb
-                    ->select(
-                        // 'CONVERT(UPPER(LEFT($mainTypesString, $this->optionsCurrent['_initials'])) USING latin1) AS val',
-                        $val = $this->supportAnyValue
-                            ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']}))) AS val"
-                            : "UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']})) AS val"
-                    )
-                    ->andWhere($expr->in('value.lang', ':locales'))
-                    ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY)
-                ;
-            } else {
-                // TODO Doctrine doesn't manage left() and convert(), but we may not need to convert. Anyway convert should be only for diacritics.
-                $qb
-                    ->select(
-                        // 'CONVERT(UPPER(LEFT($mainTypesString, $this->optionsCurrent['_initials'])) USING latin1) AS val',
-                        $val = $this->supportAnyValue
-                            ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']}))) AS val"
-                            : "UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']})) AS val"
-                    )
-                ;
-            }
+            // TODO Doctrine doesn't manage left() and convert(), but we may not need to convert. Anyway convert should be only for diacritics.
+            $qb
+                ->select(
+                    // 'CONVERT(UPPER(LEFT($mainTypesString, $this->optionsCurrent['_initials'])) USING latin1) AS val',
+                    $val = $this->supportAnyValue
+                        ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']}))) AS val"
+                        : "UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']})) AS val"
+                )
+            ;
         } elseif (!empty($this->optionsCurrent['first_digits'])) {
             // Extract first digits (year) from values like "2014-10-12" -> "2014".
             // For negative years like "-500-10-12", we need special handling since
@@ -1094,52 +1082,29 @@ class References
             } else {
                 $firstDigitsExpr = $yearExpr;
             }
-            if ($this->optionsCurrent['locale']) {
-                $qb
-                    ->select(
-                        $val = $this->supportAnyValue
-                            ? "ANY_VALUE($firstDigitsExpr) AS val"
-                            : "$firstDigitsExpr AS val"
-                    )
-                    ->andWhere($expr->in('value.lang', ':locales'))
-                    ->andWhere("$mainTypesString REGEXP '^-?[0-9]'")
-                    ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY)
-                ;
-            } else {
-                $qb
-                    ->select(
-                        $val = $this->supportAnyValue
-                            ? "ANY_VALUE($firstDigitsExpr) AS val"
-                            : "$firstDigitsExpr AS val"
-                    )
-                    ->andWhere("$mainTypesString REGEXP '^-?[0-9]'")
-                ;
-            }
+            $qb
+                ->select(
+                    $val = $this->supportAnyValue
+                        ? "ANY_VALUE($firstDigitsExpr) AS val"
+                        : "$firstDigitsExpr AS val"
+                )
+                ->andWhere("$mainTypesString REGEXP '^-?[0-9]'")
+            ;
         } else {
-            if ($this->optionsCurrent['locale']) {
-                $qb
-                    ->select(
-                        $val = 'value.value AS val'
-                    )
-                    ->andWhere($expr->in('value.lang', ':locales'))
-                    ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY)
-                ;
-            } else {
-                $qb
-                    ->select(
-                        $val = $this->supportAnyValue
-                            ? "ANY_VALUE($mainTypesString) AS val"
-                            : "$mainTypesString AS val"
-                    )
-                ;
-                // For a facet limited to linked resources, group by the stored
-                // value_resource_id instead of the joined title: it uses the
-                // index (property_id, value_resource_id) from module Common, so
-                // the aggregation avoids a temporary table and a filesort on
-                // big bases. The title is still output as label via ANY_VALUE.
-                if ($this->supportAnyValue && $mainTypesString === 'value_resource.title') {
-                    $qb->groupBy('value.value_resource_id');
-                }
+            $qb
+                ->select(
+                    $val = $this->supportAnyValue
+                        ? "ANY_VALUE($mainTypesString) AS val"
+                        : "$mainTypesString AS val"
+                )
+            ;
+            // For a facet limited to linked resources, group by the stored
+            // value_resource_id instead of the joined title: it uses the
+            // index (property_id, value_resource_id) from module Common, so
+            // the aggregation avoids a temporary table and a filesort on
+            // big bases. The title is still output as label via ANY_VALUE.
+            if ($this->supportAnyValue && $mainTypesString === 'value_resource.title') {
+                $qb->groupBy('value.value_resource_id');
             }
         }
 
@@ -1924,6 +1889,49 @@ class References
         return $this;
     }
 
+    /**
+     * Keep only values in the locales; linked resources use their own title.
+     *
+     * @return array The main types, adapted to get the localized title.
+     */
+    protected function filterByLocale(QueryBuilder $qb, array $mainTypes): array
+    {
+        $locales = $this->optionsCurrent['locale'];
+        if (!$locales) {
+            return $mainTypes;
+        }
+
+        // The empty locale is used for values without language.
+        $expr = $qb->expr();
+        $inLocales = fn (string $column) => in_array('', $locales, true)
+            ? $expr->or($expr->in($column, ':locales'), $expr->isNull($column))
+            : $expr->in($column, ':locales');
+
+        $qb->setParameter('locales', $locales, Connection::PARAM_STR_ARRAY);
+
+        if (!isset($mainTypes['resource'])) {
+            $qb->andWhere($inLocales('value.lang'));
+            return $mainTypes;
+        }
+
+        // FIXME The title property depends on the resource template.
+        $qb
+            ->leftJoin('value', 'value', 'linked_title', $expr->and(
+                $expr->eq('linked_title.resource_id', 'value.value_resource_id'),
+                $expr->eq('linked_title.property_id', ':linked_title_id'),
+                $expr->eq('linked_title.is_public', '1'),
+                $inLocales('linked_title.lang')
+            ))
+            ->setParameter('linked_title_id', $this->easyMeta->propertyId('dcterms:title'), ParameterType::INTEGER)
+            ->andWhere($expr->or(
+                $expr->and($expr->isNull('value.value_resource_id'), $inLocales('value.lang')),
+                $expr->isNotNull('linked_title.id')
+            ));
+
+        $mainTypes['resource'] = 'linked_title.value';
+        return $mainTypes;
+    }
+
     protected function filterByLanguage(QueryBuilder $qb): self
     {
         if ($this->optionsCurrent['filters']['languages']) {
@@ -2181,41 +2189,41 @@ class References
 
             */
 
-            // FIXME This new query to get the title of propety or resources with fallback locales does not work.
             if ($this->optionsCurrent['locale'] && $type === 'properties') {
+                // The title in the first available locale, else the title of
+                // the resource, that may have no "dcterms:title".
                 $coalesce = [];
                 foreach ($this->optionsCurrent['locale'] as $locale) {
                     $strLocale = strtr($locale, ['-' => '_']);
                     $coalesce[] = "vress_$strLocale.value";
                     $qb
-                    //  The join is different than in listDataForProperties().
                         ->leftJoin('value', 'value', "vress_$strLocale", $expr->and(
                             $expr->eq("vress_$strLocale.resource_id", 'value.resource_id'),
                             $expr->eq("vress_$strLocale.property_id", ':display_title'),
-                            $expr->eq("vress_$strLocale.lang", ':locale_' . $strLocale)
-                        ))
-                        ->setParameter('locale_' . $strLocale, $locale, ParameterType::STRING);
+                            $locale === ''
+                                ? $expr->isNull("vress_$strLocale.lang")
+                                : $expr->eq("vress_$strLocale.lang", ':locale_' . $strLocale)
+                        ));
+                    if ($locale !== '') {
+                        $qb
+                            ->setParameter('locale_' . $strLocale, $locale, ParameterType::STRING);
                     }
-                    $coalesce[] = 'vress.value';
-                    $ressText = $this->supportAnyValue
-                        ? 'ANY_VALUE(COALESCE(' . implode(', ', $coalesce) . '))'
-                        : 'COALESCE(' . implode(', ', $coalesce) . ')';
-                    $qb
-                        // The join is different than in listDataForProperties().
-                        ->leftJoin('value', 'value', 'vress', $expr->and(
-                            $expr->eq('vress.resource_id', 'value.resource_id'),
-                            $expr->eq('vress.property_id', ':display_title')
-                        ))
-                        // FIXME 1 is "dcterms:title", but it depends on resource template.
-                        ->setParameter('display_title', '1', ParameterType::STRING)
-                        ->addSelect(
-                            // Note: for doctrine orm, separators must be set as parameters.
-                            "GROUP_CONCAT(vress.resource_id, :unit_separator, $ressText SEPARATOR :group_separator) AS resources"
-                        )
-                        ->setParameter('unit_separator', chr(0x1F), ParameterType::STRING)
-                        ->setParameter('group_separator', chr(0x1D), ParameterType::STRING)
-                    ;
-
+                }
+                $coalesce[] = 'ress.title';
+                // A null would remove the resource from the list.
+                $coalesce[] = "''";
+                $ressText = 'COALESCE(' . implode(', ', $coalesce) . ')';
+                $qb
+                    ->leftJoin('value', 'resource', 'ress', $expr->eq('ress.id', 'value.resource_id'))
+                    // FIXME 1 is "dcterms:title", but it depends on resource template.
+                    ->setParameter('display_title', '1', ParameterType::STRING)
+                    ->addSelect(
+                        // Note: for doctrine orm, separators must be set as parameters.
+                        "GROUP_CONCAT(ress.id, :unit_separator, $ressText SEPARATOR :group_separator) AS resources"
+                    )
+                    ->setParameter('unit_separator', chr(0x1F), ParameterType::STRING)
+                    ->setParameter('group_separator', chr(0x1D), ParameterType::STRING)
+                ;
             } else {
                 $qb
                     ->leftJoin(
@@ -2470,7 +2478,14 @@ class References
 
         $resourcesById = $this->fetchResourceColumns($ids, $fields);
 
-        $propertyTerms = array_values(array_unique(array_diff($fields, array_keys(self::RESOURCE_COLUMNS))));
+        if (in_array('o:item_set', $fields)) {
+            $itemSets = $this->fetchResourceItemSets($ids);
+            foreach ($ids as $id) {
+                $resourcesById[$id]['o:item_set'] = $itemSets[$id] ?? [];
+            }
+        }
+
+        $propertyTerms = array_values(array_unique(array_diff($fields, array_keys(self::RESOURCE_COLUMNS), ['o:item_set'])));
         if ($propertyTerms) {
             $emptyTerms = array_fill_keys($propertyTerms, []);
             foreach ($ids as $id) {
@@ -2524,6 +2539,40 @@ class References
             $resourcesById[$id] = $row;
         }
         return $resourcesById;
+    }
+
+    /**
+     * Get the visible item sets of items, by item id.
+     */
+    protected function fetchResourceItemSets(array $ids): array
+    {
+        $params = ['ids' => $ids];
+        $types = ['ids' => Connection::PARAM_INT_ARRAY];
+        // @see filterByVisibility()
+        if ($this->isViewAll()) {
+            $visibility = '1 = 1';
+        } elseif ($this->user) {
+            $visibility = '(r.is_public = 1 OR r.owner_id = :user_id)';
+            $params['user_id'] = (int) $this->user->getId();
+            $types['user_id'] = ParameterType::INTEGER;
+        } else {
+            $visibility = 'r.is_public = 1';
+        }
+
+        $sql = <<<SQL
+            SELECT iis.item_id, iis.item_set_id
+            FROM `item_item_set` iis
+            INNER JOIN `resource` r ON r.id = iis.item_set_id
+            WHERE iis.item_id IN (:ids)
+                AND $visibility
+            ORDER BY iis.item_id, iis.item_set_id
+            SQL;
+
+        $result = [];
+        foreach ($this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative() as $row) {
+            $result[(int) $row['item_id']][] = ['o:id' => (int) $row['item_set_id']];
+        }
+        return $result;
     }
 
     /**
@@ -2607,15 +2656,11 @@ class References
         if ($this->optionsCurrent['filters']['main_types']) {
             $mainTypes = array_intersect_key($mainTypes, $this->optionsCurrent['filters']['main_types']);
         }
+        $mainTypes = $this->filterByLocale($qb, $mainTypes);
         $mainTypesString = count($mainTypes) === 1
             ? reset($mainTypes)
             : 'COALESCE(' . implode(', ', $mainTypes) . ')';
-        if ($this->optionsCurrent['locale']) {
-            $val = 'value.value';
-            $qb
-                ->andWhere($expr->in('value.lang', ':locales'))
-                ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
-        } elseif ($this->supportAnyValue && $mainTypesString === 'value_resource.title') {
+        if ($this->supportAnyValue && $mainTypesString === 'value_resource.title') {
             // Same grouping than the list.
             $val = 'value.value_resource_id';
         } else {
@@ -2646,7 +2691,7 @@ class References
             ->filterByMainType($qb)
             ->filterByDataType($qb)
             ->filterByLanguage($qb)
-            ->filterByBeginOrEnd($qb, $this->optionsCurrent['locale'] ? $val : $mainTypesString)
+            ->filterByBeginOrEnd($qb, $mainTypesString)
             ->searchQuery($qb);
 
         return (int) $qb->execute()->fetchOne();
