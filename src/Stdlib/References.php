@@ -1276,7 +1276,7 @@ class References
             ->from('resource', 'resource')
             // Always an item.
             ->innerJoin('resource', 'item', 'res', 'res.id = resource.id')
-            ->innerJoin('res', 'item_item_set', 'item_set', $expr->in('item_set.item_set_id', ':item_sets'))
+            ->innerJoin('res', 'item_item_set', 'item_set', $expr->and($expr->eq('item_set.item_id', 'res.id'), $expr->in('item_set.item_set_id', ':item_sets')))
             ->setParameter('item_sets', array_map('intval', $itemSetIds), Connection::PARAM_INT_ARRAY)
             ->groupBy('val')
         ;
@@ -2733,7 +2733,7 @@ class References
             ->from('resource', 'resource')
             ->innerJoin('resource', 'item', 'res', $expr->eq('res.id', 'resource.id'))
             // See \Omeka\Api\Adapter\ItemAdapter::buildQuery()
-            ->innerJoin('res', 'item_item_set', 'item_set', $expr->in('item_set.item_set_id', ':item_sets'))
+            ->innerJoin('res', 'item_item_set', 'item_set', $expr->and($expr->eq('item_set.item_id', 'res.id'), $expr->in('item_set.item_set_id', ':item_sets')))
             ->setParameter('item_sets', $itemSetIds, Connection::PARAM_INT_ARRAY);
 
         $this
