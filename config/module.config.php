@@ -50,6 +50,7 @@ return [
     ],
     'form_elements' => [
         'invokables' => [
+            Form\ConfigForm::class => Form\ConfigForm::class,
             Form\Element\DoubleArrayTextarea::class => Form\Element\DoubleArrayTextarea::class,
             Form\SiteSettingsFieldset::class => Form\SiteSettingsFieldset::class,
         ],
@@ -206,6 +207,9 @@ return [
         ],
     ],
     'reference' => [
+        'config' => [
+            'reference_cache_lifetime' => 24,
+        ],
         'site_settings' => [
             'reference_page_title' => '',
             'reference_resource_name' => 'items',

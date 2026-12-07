@@ -10,9 +10,11 @@ class ResultsCacheFactory implements FactoryInterface
 {
     public function __invoke(ContainerInterface $services, $name, ?array $options = null)
     {
+        $lifetime = $services->get('Omeka\Settings')->get('reference_cache_lifetime', ResultsCache::LIFETIME / 3600);
         return new ResultsCache(
             $services->get('Omeka\Connection'),
-            $services->get(\Omeka\Job\Dispatcher::class)
+            $services->get(\Omeka\Job\Dispatcher::class),
+            (int) $lifetime * 3600
         );
     }
 }

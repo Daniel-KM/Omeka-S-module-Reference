@@ -13,7 +13,7 @@ use Reference\Job\RebuildCache;
  * always up to date. An outdated result is still returned while a job rebuilds
  * it, so a visitor never waits for the computation, except on the first
  * display. Nothing is removed when a resource is saved, so a result may be
- * outdated for one day.
+ * outdated until the end of its lifetime, one day by default.
  */
 class ResultsCache
 {
@@ -22,7 +22,7 @@ class ResultsCache
     const VIEW_ALL = 'view-all';
 
     /**
-     * Lifetime of a result, in seconds.
+     * Default lifetime of a result, in seconds.
      */
     const LIFETIME = 86400;
 
@@ -54,10 +54,18 @@ class ResultsCache
      */
     protected $dispatcher;
 
-    public function __construct(Connection $connection, Dispatcher $dispatcher)
+    /**
+     * Lifetime of a result, in seconds, or 0 to disable the cache.
+     *
+     * @var int
+     */
+    protected $lifetime;
+
+    public function __construct(Connection $connection, Dispatcher $dispatcher, int $lifetime = self::LIFETIME)
     {
         $this->connection = $connection;
         $this->dispatcher = $dispatcher;
+        $this->lifetime = max(0, $lifetime);
     }
 
     /**
@@ -70,12 +78,16 @@ class ResultsCache
      */
     public function get(string $method, array $args, string $visibility, callable $compute): array
     {
+        if (!$this->lifetime) {
+            return $compute();
+        }
+
         $key = $this->key($method, $args, $visibility);
         $row = $this->read($key);
         if ($row) {
-            if ($row['created'] < time() - self::LIFETIME) {
+            if ($row['created'] < time() - $this->lifetime) {
                 // Other requests use the outdated result during the rebuild.
-                $this->touch($key, time() - self::LIFETIME + self::REBUILD_DELAY);
+                $this->touch($key, time() - $this->lifetime + min(self::REBUILD_DELAY, $this->lifetime));
                 $this->dispatcher->dispatch(RebuildCache::class, ['key' => $key]);
             }
             return $row['data'];
