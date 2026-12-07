@@ -22,7 +22,8 @@ class ReferencesFactory implements FactoryInterface
             $plugins->get('translate'),
             $services->get('Omeka\AuthenticationService')->getIdentity(),
             $plugins->has('accessLevel'),
-            $this->supportAnyValue($services)
+            $this->supportAnyValue($services),
+            $services->get('Reference\ResultsCache')
         );
     }
 

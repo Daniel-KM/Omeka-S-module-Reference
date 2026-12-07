@@ -69,11 +69,13 @@ class ApiController extends \Omeka\Controller\ApiController
             $options = $options['option'];
         }
 
+        // The cache is managed by the module, not by the requests.
         unset(
             $query['query'],
             $query['option'],
             $options['query'],
-            $options['option']
+            $options['option'],
+            $options['cache']
         );
 
         // Text is full text, but full text doesn't work via api.

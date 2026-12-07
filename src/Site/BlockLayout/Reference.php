@@ -166,6 +166,8 @@ class Reference extends AbstractBlockLayout implements TemplateableBlockLayoutIn
         }
 
         $options['per_page'] = 0;
+        // The references of a block may be slow to compute on a big base.
+        $options['cache'] = true;
 
         unset(
             $options['fields'],
