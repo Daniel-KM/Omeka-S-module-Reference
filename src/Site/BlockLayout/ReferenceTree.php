@@ -127,6 +127,8 @@ class ReferenceTree extends AbstractBlockLayout implements TemplateableBlockLayo
         $tree = $options['tree'];
         $query = $options['query'];
         unset($options['tree']);
+        // A slow tree is displayed with a message while it is prepared.
+        $options['cache'] = 'defer';
 
         $vars = [
             'block' => $block,

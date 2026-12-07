@@ -387,7 +387,12 @@ class References extends AbstractHelper
         $firstId = $options['first'];
         $options['first'] = @$options['first'] || @$options['thumbnail'];
 
-        $result = $this->tree($referenceLevels, $query, $options);
+        try {
+            $result = $this->tree($referenceLevels, $query, $options);
+        } catch (PendingResultsException $e) {
+            $message = $this->getView()->translate('The list is being prepared. Please reload the page in a few minutes.'); // @translate
+            return '<p class="references-pending">' . $this->getView()->escapeHtml($message) . '</p>';
+        }
 
         $options['first'] = $firstId;
 

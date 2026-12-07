@@ -112,7 +112,7 @@ class Module extends AbstractModule
         $page = $event->getParam('response')->getContent();
         $hasReference = false;
         foreach ($page->getBlocks() as $block) {
-            if ($block->getLayout() === 'reference') {
+            if (in_array($block->getLayout(), ['reference', 'referenceTree'], true)) {
                 $hasReference = true;
                 break;
             }

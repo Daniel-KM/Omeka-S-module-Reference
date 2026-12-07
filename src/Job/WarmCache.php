@@ -28,9 +28,9 @@ class WarmCache extends AbstractJob
         /** @var \Reference\Site\BlockLayout\Reference $blockLayout */
         $blockLayout = $services->get('Omeka\BlockLayoutManager')->get('reference');
 
-        $sql = 'SELECT `id`, `data`, `layout_data` FROM `site_page_block` WHERE `layout` = :layout';
-        $params = ['layout' => 'reference'];
-        $types = [];
+        $sql = 'SELECT `id`, `layout`, `data`, `layout_data` FROM `site_page_block` WHERE `layout` IN (:layouts)';
+        $params = ['layouts' => ['reference', 'referenceTree']];
+        $types = ['layouts' => Connection::PARAM_STR_ARRAY];
         $pageIds = array_values(array_filter(array_map('intval', (array) $this->getArg('page_ids', []))));
         if ($pageIds) {
             $sql .= ' AND `page_id` IN (:page_ids)';
@@ -55,13 +55,31 @@ class WarmCache extends AbstractJob
             $layoutData = json_decode((string) $block['layout_data'], true) ?: [];
             $start = microtime(true);
             foreach ($visibilities as $visibility) {
-                $this->warmBlock($blockLayout, $data, $layoutData['template_name'] ?? '', $visibility);
+                $block['layout'] === 'referenceTree'
+                    ? $this->warmTree($data, $visibility)
+                    : $this->warmBlock($blockLayout, $data, $layoutData['template_name'] ?? '', $visibility);
             }
             $logger->info(
                 'Reference block #{block_id}: cache prepared in {duration} seconds.', // @translate
                 ['block_id' => $block['id'], 'duration' => round(microtime(true) - $start, 1)]
             );
         }
+    }
+
+    /**
+     * Compute the tree of a block like its template.
+     *
+     * @see \Reference\Site\BlockLayout\ReferenceTree::render()
+     * @see \Reference\View\Helper\References::displayTree()
+     */
+    protected function warmTree(array $data, string $visibility): void
+    {
+        $references = $this->getServiceLocator()->build('Reference\References')->setVisibility($visibility);
+        $tree = $data['tree'] ?? [];
+        $query = $data['query'] ?? [];
+        unset($data['tree']);
+        $data['cache'] = true;
+        (new \Reference\Stdlib\ReferenceTree($references))->getTree($tree, $query, $data);
     }
 
     /**
