@@ -612,16 +612,16 @@ class References
             $ids = array_values(array_unique(array_map('intval', array_column($dataFields['output']['o:request']['o:field'], 'o:id'))));
             switch ($dataFields['type']) {
                 case 'properties':
-                    $result[$keyResult] = $this->countResourcesForProperties($ids);
+                    $result[$keyResult] = $this->countForProperties($ids);
                     break;
                 case 'resource_classes':
-                    $result[$keyResult] = $this->countResourcesForResourceClasses($ids);
+                    $result[$keyResult] = $this->countForResourceClasses($ids);
                     break;
                 case 'resource_templates':
-                    $result[$keyResult] = $this->countResourcesForResourceTemplates($ids);
+                    $result[$keyResult] = $this->countForResourceTemplates($ids);
                     break;
                 case 'item_sets':
-                    $result[$keyResult] = $this->countResourcesForItemSets($ids);
+                    $result[$keyResult] = $this->countForItemSets($ids);
                     break;
                 default:
                     $result[$keyResult] = 0;
@@ -2606,7 +2606,7 @@ class References
      *
      * @return int The number of references for each type, according to query.
      */
-    protected function countResourcesForProperties(array $propertyIds): int
+    protected function countForProperties(array $propertyIds): int
     {
         if (empty($propertyIds)) {
             return 0;
@@ -2647,7 +2647,7 @@ class References
      *
      * @return int The number of references for each type, according to query.
      */
-    protected function countResourcesForResourceClasses(array $resourceClassIds): int
+    protected function countForResourceClasses(array $resourceClassIds): int
     {
         if (empty($resourceClassIds)) {
             return 0;
@@ -2679,7 +2679,7 @@ class References
      *
      * @return int The number of references for each type, according to query.
      */
-    protected function countResourcesForResourceTemplates(array $resourceTemplateIds): int
+    protected function countForResourceTemplates(array $resourceTemplateIds): int
     {
         if (empty($resourceTemplateIds)) {
             return 0;
@@ -2711,7 +2711,7 @@ class References
      *
      * @return int The number of references for each type, according to query.
      */
-    protected function countResourcesForItemSets(array $itemSetIds): int
+    protected function countForItemSets(array $itemSetIds): int
     {
         if (empty($itemSetIds)) {
             return 0;
