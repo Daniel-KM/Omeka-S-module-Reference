@@ -2783,6 +2783,20 @@ class References
         // field, so a page with many facets ran the same search many times, the
         // most costly part of the process when the query contains a full text
         // search.
+        $resourceColumn = $this->resourceColumn($qb);
+
+        // The most common query, the one of a site page, is limited to the
+        // site: a sub-query is quicker than the list of all its resource ids.
+        if (array_keys($mainQuery) === ['site_id']
+            && is_numeric($mainQuery['site_id'])
+            && $this->optionsCurrent['resource_name'] === 'items'
+        ) {
+            $qb
+                ->andWhere("EXISTS (SELECT 1 FROM item_site ref_item_site WHERE ref_item_site.item_id = $resourceColumn AND ref_item_site.site_id = :ref_item_site_id)")
+                ->setParameter('ref_item_site_id', (int) $mainQuery['site_id'], ParameterType::INTEGER);
+            return $this;
+        }
+
         $key = serialize([$mainQuery, $this->optionsCurrent['resource_name'] ?? null]);
         if (!isset($sqlToIds[$key])) {
             // In the previous version, the query builder was the orm qb. It is now
@@ -2798,32 +2812,32 @@ class References
         }
 
         // There is no collision: the adapter query uses alias "omeka_" + index.
-        // The "resource" alias is not guaranteed: in listDataForProperties()
-        // the join on "resource" is conditional (visibility, derivate table).
-        // When absent, fall back on value.resource_id, always present since the
-        // base FROM is "value".
-        $resourceColumn = 'resource.id';
-        $fromParts = $qb->getQueryPart('from') ?: [];
-        $fromAliases = array_column($fromParts, 'alias');
-        if (!in_array('resource', $fromAliases, true)) {
-            $hasResourceJoin = false;
-            foreach ($qb->getQueryPart('join') ?: [] as $aliasJoins) {
-                foreach ($aliasJoins as $joinPart) {
-                    if (($joinPart['joinAlias'] ?? null) === 'resource') {
-                        $hasResourceJoin = true;
-                        break 2;
-                    }
-                }
-            }
-            if (!$hasResourceJoin && in_array('value', $fromAliases, true)) {
-                $resourceColumn = 'value.resource_id';
-            }
-        }
         $qb
             ->andWhere($qb->expr()->in($resourceColumn, ':resource_ids'))
             ->setParameter('resource_ids', $sqlToIds[$key], Connection::PARAM_INT_ARRAY);
 
         return $this;
+    }
+
+    /**
+     * Get the column of the resource id of a query.
+     *
+     * The alias "resource" is not guaranteed: in listDataForProperties() the
+     * join on "resource" is conditional (visibility, derivate table), so the
+     * fallback is value.resource_id, always present since the base is "value".
+     */
+    protected function resourceColumn(QueryBuilder $qb): string
+    {
+        $fromAliases = array_column($qb->getQueryPart('from') ?: [], 'alias');
+        if (in_array('resource', $fromAliases, true)) {
+            return 'resource.id';
+        }
+        foreach ($qb->getQueryPart('join') ?: [] as $aliasJoins) {
+            if (in_array('resource', array_column($aliasJoins, 'joinAlias'), true)) {
+                return 'resource.id';
+            }
+        }
+        return in_array('value', $fromAliases, true) ? 'value.resource_id' : 'resource.id';
     }
 
     /**
