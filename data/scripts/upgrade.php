@@ -879,4 +879,38 @@ if (version_compare($oldVersion, '3.4.67', '<')) {
             $messenger->addWarning($message);
         }
     }
+
+    // The block may be replayed, so the table is created only when missing.
+    $connection->executeStatement(<<<'SQL'
+        CREATE TABLE IF NOT EXISTS `reference_cache` (
+            `id` VARCHAR(32) NOT NULL,
+            `group_key` VARCHAR(32) NOT NULL,
+            `created` DATETIME NOT NULL,
+            `job_id` INT DEFAULT NULL,
+            `args` LONGTEXT NOT NULL COMMENT '(DC2Type:json)',
+            `data` LONGTEXT NOT NULL COMMENT '(DC2Type:json)',
+            INDEX `idx_group` (`group_key`),
+            INDEX `idx_created` (`created`),
+            PRIMARY KEY(`id`)
+        ) DEFAULT CHARACTER SET `utf8mb4` COLLATE `utf8mb4_unicode_ci` ENGINE = `InnoDB`
+        SQL);
+
+    $message = new PsrMessage(
+        'The count of the references of a property (pages of browse and index) is now the number of distinct values, no more the number of values: the totals may be lower, without loss of data. The properties with only uris or linked resources do not display 0 anymore. For a class, a template or an item set, it is the number of distinct titles. The total of each reference counts each resource once, like a search engine. The number of resources is available with the method countResources().' // @translate
+    );
+    $messenger->addWarning($message);
+
+    // Prepare the cache of the existing blocks. The job runs in another
+    // process, so the new version is registered first, else the module is not
+    // loaded by the job. This block should remain the last one.
+    $isActive = (bool) $connection->executeQuery('SELECT `is_active` FROM `module` WHERE `id` = ?', ['Reference'])->fetchOne();
+    if ($isActive) {
+        $connection->executeStatement('UPDATE `module` SET `version` = ? WHERE `id` = ?', [$newVersion, 'Reference']);
+        require_once dirname(__DIR__, 2) . '/src/Job/WarmCache.php';
+        $services->get(\Omeka\Job\Dispatcher::class)->dispatch(\Reference\Job\WarmCache::class);
+        $message = new PsrMessage(
+            'The references of the blocks that are slow to compute are prepared in background. The lifetime of the cache can be set in the config of the module.' // @translate
+        );
+        $messenger->addSuccess($message);
+    }
 }
