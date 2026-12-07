@@ -238,12 +238,8 @@ return [
                 // 'custom_url',
             ],
             // Pages ("properties" or "resource_classes") to provide, by slug.
-            'reference_slugs' => [
-                'dcterms-subject' => [
-                    'term' => 'dcterms:subject',
-                    'label' => 'Subject',
-                ],
-            ],
+            // Deprecated: use page blocks.
+            'reference_slugs' => [],
         ],
         // Default for blocks.
         'block_settings' => [

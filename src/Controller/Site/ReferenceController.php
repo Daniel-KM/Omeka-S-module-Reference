@@ -43,10 +43,6 @@ class ReferenceController extends AbstractActionController
     {
         $settings = $this->siteSettings();
         $slugs = $settings->get('reference_slugs') ?: [];
-        if (empty($slugs)) {
-            return $this->forwardToItemBrowse();
-        }
-
         $slug = $this->params('slug');
         if (empty($slugs[$slug])) {
             return $this->notFoundAction();
@@ -91,17 +87,6 @@ class ReferenceController extends AbstractActionController
             'term' => $term,
             'query' => $query,
             'options' => $options,
-        ]);
-    }
-
-    protected function forwardToItemBrowse()
-    {
-        return $this->forward()->dispatch('Omeka\Controller\Site\Item', [
-            '__NAMESPACE__' => 'Omeka\Controller\Site',
-            '__SITE__' => true,
-            'controller' => 'Omeka\Controller\Site\Item',
-            'action' => 'browse',
-            'site-slug' => $this->params('site-slug'),
         ]);
     }
 }
