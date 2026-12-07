@@ -158,7 +158,9 @@ class ReferenceTree
             $lowerReferences = array_map(fn ($v) => mb_strtolower((string) key($v)), $referenceLevels);
             $options['filters']['values'] = $lowerReferences;
         }
-        $totals = $this->references->__invoke(['tree' => $options['fields']], $query, $options)->list();
+        $totals = $this->references
+            ->__invoke(['tree' => $options['fields']], $query, $this->referencesOptions($options))
+            ->list();
         $totals = isset($totals['tree']) ? $totals['tree']['o:references'] : [];
 
         $lowerValues = [];
@@ -195,5 +197,34 @@ class ReferenceTree
         }
 
         return $result;
+    }
+
+    /**
+     * Get the options of the references, without the options of display.
+     *
+     * The block and the job that prepares the cache use the same options, so
+     * the same results.
+     */
+    protected function referencesOptions(array $options): array
+    {
+        $options['first'] = !empty($options['first'])
+            || !empty($options['link_to_single'])
+            || !empty($options['custom_url'])
+            || !empty($options['thumbnail']);
+        unset(
+            $options['fields'],
+            $options['branch'],
+            $options['raw'],
+            $options['search_config'],
+            $options['thumbnail'],
+            $options['link_to_single'],
+            $options['custom_url'],
+            $options['expanded'],
+            $options['template'],
+            $options['query_type']
+        );
+        // The order of the keys is part of the key of the cache.
+        ksort($options);
+        return $options;
     }
 }
