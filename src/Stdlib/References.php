@@ -17,6 +17,13 @@ use Omeka\Permissions\Acl;
 class References
 {
     /**
+     * Characters skipped at the start of a value to get its initial.
+     *
+     * The spaces are last, because the sql trims them in this order.
+     */
+    const SKIPPED_LEADING_CHARACTERS = ['ʿ', 'ʾ', "'", '‘', '’', '"', '“', '«', '[', '(', '¡', '¿', "\u{00A0}", "\u{202F}", ' '];
+
+    /**
      * @var \Omeka\Permissions\Acl
      */
     protected $acl;
@@ -1016,8 +1023,8 @@ class References
                     ->select(
                         // 'CONVERT(UPPER(LEFT($mainTypesString, $this->optionsCurrent['_initials'])) USING latin1) AS val',
                         $val = $this->supportAnyValue
-                            ? "ANY_VALUE(UPPER(LEFT($mainTypesString, {$this->optionsCurrent['_initials']}))) AS val"
-                            : "UPPER(LEFT($mainTypesString, {$this->optionsCurrent['_initials']})) AS val"
+                            ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']}))) AS val"
+                            : "UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']})) AS val"
                     )
                     ->andWhere($expr->in('value.lang', ':locales'))
                     ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY)
@@ -1028,8 +1035,8 @@ class References
                     ->select(
                         // 'CONVERT(UPPER(LEFT($mainTypesString, $this->optionsCurrent['_initials'])) USING latin1) AS val',
                         $val = $this->supportAnyValue
-                            ? "ANY_VALUE(UPPER(LEFT($mainTypesString, {$this->optionsCurrent['_initials']}))) AS val"
-                            : "UPPER(LEFT($mainTypesString, {$this->optionsCurrent['_initials']})) AS val"
+                            ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']}))) AS val"
+                            : "UPPER(LEFT({$this->sqlSkipLeading($mainTypesString)}, {$this->optionsCurrent['_initials']})) AS val"
                     )
                 ;
             }
@@ -1138,7 +1145,7 @@ class References
         if ($this->process === 'initials') {
             $qb
                 ->select(
-                    "UPPER(LEFT(resource.title, {$this->optionsCurrent['_initials']})) AS val"
+                    "UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['_initials']})) AS val"
                 );
         } else {
             $qb
@@ -1187,7 +1194,7 @@ class References
         if ($this->process === 'initials') {
             $qb
                 ->select(
-                    "UPPER(LEFT(resource.title, {$this->optionsCurrent['_initials']})) AS val"
+                    "UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['_initials']})) AS val"
                 );
         } else {
             $qb
@@ -1243,7 +1250,7 @@ class References
         if ($this->process === 'initials') {
             $qb
                 ->select(
-                    "UPPER(LEFT(resource.title, {$this->optionsCurrent['_initials']})) AS val"
+                    "UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['_initials']})) AS val"
                 );
         } else {
             $qb
@@ -1293,8 +1300,8 @@ class References
             $qb
                 ->select(
                     $this->supportAnyValue
-                        ? "ANY_VALUE(UPPER(LEFT(resource.title, {$this->optionsCurrent['_initials']}))) AS val"
-                        : "UPPER(LEFT(resource.title, {$this->optionsCurrent['_initials']})) AS val"
+                        ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['_initials']}))) AS val"
+                        : "UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['_initials']})) AS val"
                 );
         } else {
             $qb
@@ -1518,7 +1525,7 @@ class References
             $qb
                 ->select(
                     // TODO Doctrine orm doesn't manage left() and convert(), but we may not need to convert: only for diacritics.
-                    "UPPER(LEFT(resource_item_set.title, {$this->optionsCurrent['_initials']})) AS val"
+                    "UPPER(LEFT({$this->sqlSkipLeading('resource_item_set.title')}, {$this->optionsCurrent['_initials']})) AS val"
                 );
         } else {
             $qb
@@ -1904,6 +1911,27 @@ class References
      *  @param string The column to filter, for example "value.value" (default),
      *  "val", or "resource.title".
      */
+    /**
+     * Get a string without the characters skipped to get its initial.
+     */
+    public static function skipLeadingCharacters(string $string): string
+    {
+        $chars = preg_quote(implode('', self::SKIPPED_LEADING_CHARACTERS), '~');
+        return (string) preg_replace('~^[' . $chars . ']+~u', '', $string);
+    }
+
+    /**
+     * Get the sql expression of a column without the characters skipped to get
+     * its initial.
+     */
+    protected function sqlSkipLeading(string $column): string
+    {
+        foreach (self::SKIPPED_LEADING_CHARACTERS as $char) {
+            $column = sprintf('TRIM(LEADING %s FROM %s)', $this->connection->quote($char), $column);
+        }
+        return $column;
+    }
+
     protected function filterByBeginOrEnd(QueryBuilder $qb, $column = 'value.value'): self
     {
         if ($this->process === 'initials') {
@@ -1917,9 +1945,11 @@ class References
                 if ($filter === 'begin') {
                     $filterB = '';
                     $filterE = '%';
+                    $filterColumn = $this->sqlSkipLeading($column);
                 } else {
                     $filterB = '%';
                     $filterE = '';
+                    $filterColumn = $column;
                 }
 
                 // Use "or like" in most of the cases, else a regex (slower).
@@ -1928,11 +1958,11 @@ class References
                     $firstFilter = reset($this->optionsCurrent['filters'][$filter]);
                     if ($firstFilter === '0-9') {
                         $qb
-                            ->andWhere("$column NOT REGEXP :filter_09")
+                            ->andWhere("$filterColumn NOT REGEXP :filter_09")
                             ->setParameter('filter_09', $filter === 'begin' ? '^[[:alpha:]]' : '[[:alpha:]]$', ParameterType::STRING);
                     } else {
                         $qb
-                            ->andWhere($expr->like($column, ":filter_$filter"))
+                            ->andWhere($expr->like($filterColumn, ":filter_$filter"))
                             ->setParameter(
                                 "filter_$filter",
                                 $filterB . strtr($firstFilter, ['%' => '\%', '_' => '\_']) . $filterE,
@@ -1942,7 +1972,7 @@ class References
                 } elseif (count($this->optionsCurrent['filters'][$filter]) <= 20) {
                     $orX = [];
                     foreach (array_values($this->optionsCurrent['filters'][$filter]) as $key => $string) {
-                        $orX[] = $expr->like($column, sprintf(':filter_%s_%d', $filter, ++$key));
+                        $orX[] = $expr->like($filterColumn, sprintf(':filter_%s_%d', $filter, ++$key));
                         $qb
                             ->setParameter(
                                 "filter_{$filter}_$key",
@@ -1955,7 +1985,7 @@ class References
                 } else {
                     $regexp = implode('|', array_map('preg_quote', $this->optionsCurrent['filters'][$filter]));
                     $qb
-                        ->andWhere("$column REGEXP :filter_$filter")
+                        ->andWhere("$filterColumn REGEXP :filter_$filter")
                         ->setParameter("filter_$filter", $regexp, ParameterType::STRING);
                 }
             }
@@ -1976,8 +2006,8 @@ class References
                 ->addSelect(
                     // 'CONVERT(UPPER(LEFT(value.value, 1)) USING latin1) AS initial',
                     $this->supportAnyValue
-                        ? "ANY_VALUE(UPPER(LEFT(resource.title, {$this->optionsCurrent['initial']}))) AS initial"
-                        : "UPPER(LEFT(resource.title, {$this->optionsCurrent['initial']})) AS initial"
+                        ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['initial']}))) AS initial"
+                        : "UPPER(LEFT({$this->sqlSkipLeading('resource.title')}, {$this->optionsCurrent['initial']})) AS initial"
                 );
         }
 
@@ -1998,8 +2028,8 @@ class References
                 ->addSelect(
                     // 'CONVERT(UPPER(LEFT(COALESCE(value.value, value.uri, value_resource.title), 1)) USING latin1) AS initial',
                     $this->supportAnyValue
-                        ? "ANY_VALUE(UPPER(LEFT({$args['mainTypesString']}, {$this->optionsCurrent['initial']}))) AS initial"
-                        : "UPPER(LEFT({$args['mainTypesString']}, {$this->optionsCurrent['initial']})) AS initial"
+                        ? "ANY_VALUE(UPPER(LEFT({$this->sqlSkipLeading($args['mainTypesString'])}, {$this->optionsCurrent['initial']}))) AS initial"
+                        : "UPPER(LEFT({$this->sqlSkipLeading($args['mainTypesString'])}, {$this->optionsCurrent['initial']})) AS initial"
                 );
         }
 

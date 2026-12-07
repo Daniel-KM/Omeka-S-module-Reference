@@ -23,7 +23,7 @@ if (empty($initials)) {
         }
     } else {
         foreach ($references as $reference => $referenceData) {
-            $initial = mb_strtoupper(mb_substr($reference, 0, 1));
+            $initial = mb_strtoupper(mb_substr(\Reference\Stdlib\References::skipLeadingCharacters((string) $reference), 0, 1));
             if (empty($initials[$initial])) {
                 $initials[preg_match('/\W|\d/u', $initial) ? '0-9' : $initial] = true;
             }

@@ -250,7 +250,7 @@ if ($options['skiplinks']):
             if ($hasInitial) {
                 $firstChar = $referenceData['initial'];
             } else {
-                $firstChar = mb_strtoupper(mb_substr($reference, 0, 1));
+                $firstChar = mb_strtoupper(mb_substr(\Reference\Stdlib\References::skipLeadingCharacters((string) $reference), 0, 1));
                 if (!strlen($firstChar)) {
                     $firstChar = '0-9';
                 }
