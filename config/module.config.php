@@ -216,6 +216,7 @@ return [
             ],
             Job\RebuildCache::class => [
                 'group' => 'reference',
+                'merge' => ['keys'],
             ],
         ],
         'groups' => [
