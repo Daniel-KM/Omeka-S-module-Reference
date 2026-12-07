@@ -1848,7 +1848,7 @@ class References
                     ))
                     ->andWhere($expr->or(
                         'value.is_public = 1',
-                        'value.resource_id = (SELECT r.id FROM resource r WHERE r.owner_id = :user_id AND r.id = value.resource_id)'
+                        'resource.owner_id = :user_id'
                     ))
                     ->setParameter('user_id', (int) $this->user->getId(), ParameterType::INTEGER)
                 ;
