@@ -206,6 +206,22 @@ return [
             ],
         ],
     ],
+    // Rules of the module JobQueue, used only when it is installed: the jobs of
+    // the cache run one by one, because their queries are heavy on a big base.
+    'jobqueue' => [
+        'jobs' => [
+            Job\WarmCache::class => [
+                'group' => 'reference',
+                'merge' => ['page_ids'],
+            ],
+            Job\RebuildCache::class => [
+                'group' => 'reference',
+            ],
+        ],
+        'groups' => [
+            'reference' => 1,
+        ],
+    ],
     'reference' => [
         'config' => [
             'reference_cache_lifetime' => 24,
