@@ -28,8 +28,11 @@ class ResultsCache
 
     /**
      * Minimum duration of the computation to keep a result, in seconds.
+     *
+     * A block or a page computes several results (count, list, initials), so
+     * each one may be short while the whole is slow.
      */
-    const MIN_DURATION = 1.0;
+    const MIN_DURATION = 0.2;
 
     /**
      * Duration after which a job that is still running is considered dead.
