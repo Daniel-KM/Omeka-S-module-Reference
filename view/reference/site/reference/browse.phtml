@@ -33,7 +33,7 @@ $query = empty($query) ? ['site_id' => $site->id()] : $query;
         <?php foreach ($slugs as $slug => $slugData): ?>
             <li><?php
                 echo $hyperlink(
-                    sprintf('%s (%d)', $slugData['label'], $references->count($slugData['term'], $query, ['resource_name' => $resourceName])),
+                    sprintf('%s (%d)', $slugData['label'], $references->count($slugData['term'], $query, ['resource_name' => $resourceName, 'cache' => true])),
                     $url('site/reference/list', ['site-slug' => $siteSlug, 'slug' => $slug]),
                     ['title' => sprintf($translate('Browse %s'), $slugData['label'])]
                 );
@@ -62,7 +62,7 @@ $query = empty($query) ? ['site_id' => $site->id()] : $query;
             endif; ?>
             <li><?php
                 echo $hyperlink(
-                    sprintf('%s (%d)', $slugData['label'], $references->count($slugData['term'], $query, ['resource_name' => $resourceName])),
+                    sprintf('%s (%d)', $slugData['label'], $references->count($slugData['term'], $query, ['resource_name' => $resourceName, 'cache' => true])),
                     $url('site/reference/list', ['site-slug' => $siteSlug, 'slug' => $slug]),
                     ['title' => sprintf($translate('Browse %s'), $slugData['label'])]
                 );

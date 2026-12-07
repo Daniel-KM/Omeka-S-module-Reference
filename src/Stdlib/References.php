@@ -13,6 +13,7 @@ use Omeka\Api\Manager as ApiManager;
 use Omeka\Entity\User;
 use Omeka\Mvc\Controller\Plugin\Translate;
 use Omeka\Permissions\Acl;
+use Reference\Stdlib\ResultsCache;
 
 class References
 {
@@ -197,6 +198,30 @@ class References
      */
     protected $process;
 
+    /**
+     * @var \Reference\Stdlib\ResultsCache|null
+     */
+    protected $resultsCache;
+
+    /**
+     * Force the visibility, for example to rebuild the cache in a job.
+     *
+     * @var bool|null
+     */
+    protected $viewAll;
+
+    /**
+     * The options as passed, without option "cache".
+     *
+     * @var array
+     */
+    protected $rawOptions = [];
+
+    /**
+     * @var bool
+     */
+    protected $useCache = false;
+
     public function __construct(
         Acl $acl,
         AdapterManager $adapterManager,
@@ -208,7 +233,8 @@ class References
         Translate $translate,
         ?User $user,
         bool $hasAccess,
-        bool $supportAnyValue
+        bool $supportAnyValue,
+        ?ResultsCache $resultsCache = null
     ) {
         $this->acl = $acl;
         $this->adapterManager = $adapterManager;
@@ -221,6 +247,7 @@ class References
         $this->user = $user;
         $this->hasAccess = $hasAccess;
         $this->supportAnyValue = $supportAnyValue;
+        $this->resultsCache = $resultsCache;
     }
 
     /**
@@ -375,6 +402,10 @@ class References
      */
     public function setOptions(?array $options): self
     {
+        // The option "cache" allows to keep results that are slow to compute.
+        $this->useCache = !empty($options['cache']);
+        unset($options['cache']);
+        $this->rawOptions = $options ?? [];
         $this->options = $this->prepareOptions($options);
         $metaOptions = $options['meta_options'] ?? [];
         foreach ($metaOptions as $key => $subMetaOptions) {
@@ -399,9 +430,28 @@ class References
     }
 
     /**
+     * Use the visibility of the public or of the users who can view all.
+     *
+     * It is used to rebuild the cache, whatever the user who runs the job.
+     */
+    public function setVisibility(string $visibility): self
+    {
+        $this->viewAll = $visibility === ResultsCache::VIEW_ALL;
+        if (!$this->viewAll) {
+            $this->user = null;
+        }
+        return $this;
+    }
+
+    /**
      * @return array Associative array with total and first record ids.
      */
     public function list(): array
+    {
+        return $this->cached(__FUNCTION__, fn (): array => $this->listFields());
+    }
+
+    protected function listFields(): array
     {
         $fields = $this->getMetadata();
         if (empty($fields)) {
@@ -605,7 +655,7 @@ class References
      */
     public function count(): array
     {
-        return $this->countFields(false);
+        return $this->cached(__FUNCTION__, fn (): array => $this->countFields(false));
     }
 
     /**
@@ -616,7 +666,38 @@ class References
      */
     public function countResources(): array
     {
-        return $this->countFields(true);
+        return $this->cached(__FUNCTION__, fn (): array => $this->countFields(true));
+    }
+
+    /**
+     * Get a result from the cache, when it is enabled and allowed for the user.
+     *
+     * The users who can view only their own private resources have their own
+     * results, so they are not cached.
+     */
+    protected function cached(string $method, callable $compute): array
+    {
+        if (!$this->useCache || !$this->resultsCache) {
+            return $compute();
+        }
+        if ($this->isViewAll()) {
+            $visibility = ResultsCache::VIEW_ALL;
+        } elseif (!$this->user) {
+            $visibility = ResultsCache::PUBLIC;
+        } else {
+            return $compute();
+        }
+        $args = [
+            'metadata' => $this->metadata,
+            'query' => $this->query,
+            'options' => $this->rawOptions,
+        ];
+        return $this->resultsCache->get($method, $args, $visibility, $compute);
+    }
+
+    protected function isViewAll(): bool
+    {
+        return $this->viewAll ?? $this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all');
     }
 
     protected function countFields(bool $countResources): array
@@ -675,6 +756,11 @@ class References
      * and  the total of resources.
      */
     public function initials(): array
+    {
+        return $this->cached(__FUNCTION__, fn (): array => $this->listInitials());
+    }
+
+    protected function listInitials(): array
     {
         $fields = $this->getMetadata();
         if (empty($fields)) {
@@ -1034,7 +1120,7 @@ class References
         // resource type filtering.
         $table = $this->getTableDerivateResource($this->optionsCurrent['resource_name']);
         $needsResourceJoin = $table
-            || !$this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all');
+            || !$this->isViewAll();
         $needsLinkedJoin = isset($mainTypes['resource']);
         if ($needsResourceJoin) {
             $qb
@@ -1795,7 +1881,7 @@ class References
 
     protected function filterByVisibility(QueryBuilder $qb, ?string $type): self
     {
-        if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
+        if ($this->isViewAll()) {
             return $this;
         }
         return $this->user
@@ -2540,7 +2626,7 @@ class References
         $params = ['ids' => $ids, 'property_ids' => array_values($propertyIds)];
         $types = ['ids' => Connection::PARAM_INT_ARRAY, 'property_ids' => Connection::PARAM_INT_ARRAY];
         // @see filterByVisibility()
-        if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
+        if ($this->isViewAll()) {
             $visibility = '1 = 1';
         } elseif ($this->user) {
             $visibility = '(v.is_public = 1 OR r.owner_id = :user_id)';
@@ -3258,7 +3344,7 @@ class References
                 ->addGroupBy('resource.id')
             ;
             // Apply visibility filter based on user permissions.
-            if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
+            if ($this->isViewAll()) {
                 // Admin: no visibility filter.
             } elseif ($this->user) {
                 $qb
@@ -3319,7 +3405,7 @@ class References
                 ->addGroupBy('user.id')
             ;
             // Apply visibility filter based on user permissions.
-            if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
+            if ($this->isViewAll()) {
                 // Admin: no visibility filter.
             } elseif ($this->user) {
                 $qb

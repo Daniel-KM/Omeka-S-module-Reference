@@ -70,6 +70,7 @@ class ReferenceController extends AbstractActionController
             'page' => 1,
             'sort_by' => 'alphabetic',
             'sort_order' => 'ASC',
+            'cache' => true,
         ];
 
         $output = $this->params('output');
@@ -79,7 +80,7 @@ class ReferenceController extends AbstractActionController
             return new JsonModel($result);
         }
 
-        $total = $this->references([$term], $query, ['resource_name' => $resourceName])->count();
+        $total = $this->references([$term], $query, ['resource_name' => $resourceName, 'cache' => true])->count();
         $total = reset($total);
 
         return new ViewModel([

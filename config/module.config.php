@@ -4,6 +4,9 @@ namespace Reference;
 
 return [
     'entity_manager' => [
+        'mapping_classes_paths' => [
+            dirname(__DIR__) . '/src/Entity',
+        ],
         'functions' => [
             'string' => [
                 'any_value' => \DoctrineExtensions\Query\Mysql\AnyValue::class,
@@ -13,6 +16,7 @@ return [
     'service_manager' => [
         'factories' => [
             'Reference\References' => Service\Stdlib\ReferencesFactory::class,
+            'Reference\ResultsCache' => Service\Stdlib\ResultsCacheFactory::class,
             'Reference\ReferenceTree' => Service\Stdlib\ReferenceTreeFactory::class,
         ] + (version_compare(\Omeka\Module::VERSION, '4.2', '<')
             // Override theme factory to inject module pages and block templates.
