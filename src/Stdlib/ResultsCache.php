@@ -61,6 +61,13 @@ class ResultsCache
      */
     protected $lifetime;
 
+    /**
+     * Compute the outdated results instead of dispatching a job.
+     *
+     * @var bool
+     */
+    protected $refresh = false;
+
     public function __construct(Connection $connection, Dispatcher $dispatcher, int $lifetime = self::LIFETIME)
     {
         $this->connection = $connection;
@@ -84,6 +91,9 @@ class ResultsCache
 
         $key = $this->key($method, $args, $visibility);
         $row = $this->read($key);
+        if ($row && $this->refresh && $row['created'] < time() - $this->lifetime) {
+            $row = null;
+        }
         if ($row) {
             if ($row['created'] < time() - $this->lifetime) {
                 // Other requests use the outdated result during the rebuild.
@@ -99,6 +109,15 @@ class ResultsCache
             $this->write($key, ['method' => $method, 'visibility' => $visibility] + $args, $data);
         }
         return $data;
+    }
+
+    /**
+     * Compute the outdated results directly, for example in a job.
+     */
+    public function setRefresh(bool $refresh): self
+    {
+        $this->refresh = $refresh;
+        return $this;
     }
 
     public function key(string $method, array $args, string $visibility): string

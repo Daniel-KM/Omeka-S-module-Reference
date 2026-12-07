@@ -27,6 +27,7 @@ if (!defined('COMMON_PSR4_FALLBACK')) {
 
 use Common\Stdlib\PsrMessage;
 use Common\TraitModule;
+use Laminas\EventManager\Event;
 use Laminas\EventManager\SharedEventManagerInterface;
 use Laminas\Mvc\Controller\AbstractController;
 use Laminas\Mvc\MvcEvent;
@@ -102,6 +103,27 @@ class Module extends AbstractModule
         }
     }
 
+    /**
+     * Prepare the cache of the reference blocks of a saved page.
+     */
+    public function handleSitePageSave(Event $event): void
+    {
+        /** @var \Omeka\Entity\SitePage $page */
+        $page = $event->getParam('response')->getContent();
+        $hasReference = false;
+        foreach ($page->getBlocks() as $block) {
+            if ($block->getLayout() === 'reference') {
+                $hasReference = true;
+                break;
+            }
+        }
+        $services = $this->getServiceLocator();
+        if ($hasReference && (int) $services->get('Omeka\Settings')->get('reference_cache_lifetime', 24)) {
+            $services->get(\Omeka\Job\Dispatcher::class)
+                ->dispatch(\Reference\Job\WarmCache::class, ['page_ids' => [$page->getId()]]);
+        }
+    }
+
     public function handleConfigForm(AbstractController $controller)
     {
         if (!$this->handleConfigFormAuto($controller)) {
@@ -117,6 +139,16 @@ class Module extends AbstractModule
 
     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void
     {
+        $sharedEventManager->attach(
+            \Omeka\Api\Adapter\SitePageAdapter::class,
+            'api.create.post',
+            [$this, 'handleSitePageSave']
+        );
+        $sharedEventManager->attach(
+            \Omeka\Api\Adapter\SitePageAdapter::class,
+            'api.update.post',
+            [$this, 'handleSitePageSave']
+        );
         $sharedEventManager->attach(
             \Omeka\Form\SiteSettingsForm::class,
             'form.add_elements',

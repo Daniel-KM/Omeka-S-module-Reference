@@ -734,10 +734,17 @@ class References
         } else {
             return $compute();
         }
+        // The options of display only and the filters that the initials skip
+        // are removed, so a same result is kept once.
+        $options = $this->rawOptions;
+        unset($options['template'], $options['search_config']);
+        if ($method === 'initials') {
+            unset($options['filters']['begin'], $options['filters']['end']);
+        }
         $args = [
             'metadata' => $this->metadata,
             'query' => $this->query,
-            'options' => $this->rawOptions,
+            'options' => $options,
         ];
         return $this->resultsCache->get($method, $args, $visibility, $compute);
     }
