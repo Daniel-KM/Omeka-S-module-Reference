@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 00:00+0000\n"
+"POT-Creation-Date: 2026-12-07 00:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: data/scripts/upgrade.php:37 Module.php:85
+#: data/scripts/upgrade.php:37 Module.php:87
 #, php-format
 msgid "The module %1$s should be upgraded to version %2$s or later."
 msgstr ""
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Missing requirement. Unable to upgrade."
 msgstr ""
 
-#: src/Controller/ApiController.php:143
+#: src/Controller/ApiController.php:145
 msgid "Method Not Allowed"
 msgstr ""
 
@@ -41,9 +41,13 @@ msgid ""
 "replaced by a \"-\"."
 msgstr ""
 
+#: src/View/Helper/References.php:231 src/View/Helper/References.php:393
+msgid "The list is being prepared. Please reload the page in a few minutes."
+msgstr ""
+
 #: view/common/block-layout/reference-tree.phtml:20
-#: view/common/block-layout/reference.phtml:23
-#: view/common/block-template/reference-grid.phtml:23
+#: view/common/block-layout/reference.phtml:21
+#: view/common/block-template/reference-grid.phtml:21
 #: view/common/block-template/reference-index.phtml:16
 msgid "There is no references."
 msgstr ""
@@ -277,10 +281,49 @@ msgid ""
 "\"options\" structure."
 msgstr ""
 
-#: Module.php:99
+#: data/scripts/upgrade.php:869
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) was enabled by "
+"default. It is removed from these sites, where it is not linked: {sites}. "
+"Use a page with a block Reference instead."
+msgstr ""
+
+#: data/scripts/upgrade.php:876
+msgid ""
+"The deprecated page of the subjects (/s/slug/reference) is kept in these "
+"sites, where it is linked: {sites}. Replace it by a page with a block "
+"Reference."
+msgstr ""
+
+#: data/scripts/upgrade.php:899
+msgid ""
+"The count of the references of a property (pages of browse and index) is now "
+"the number of distinct values, no more the number of values: the totals may "
+"be lower, without loss of data. The properties with only uris or linked "
+"resources do not display 0 anymore. For a class, a template or an item set, "
+"it is the number of distinct titles. The total of each reference counts each "
+"resource once, like a search engine. The number of resources is available "
+"with the method countResources()."
+msgstr ""
+
+#: data/scripts/upgrade.php:912
+msgid ""
+"The references of the blocks that are slow to compute are prepared in "
+"background. The lifetime of the cache can be set in the config of the module."
+msgstr ""
+
+#: Module.php:101
 msgid ""
 "The php extension \"intl\" is recommended to fix issues with diacritic "
 "letters."
+msgstr ""
+
+#: Module.php:139
+msgid "The cache of the references was cleared."
+msgstr ""
+
+#: src/Job/WarmCache.php:63
+msgid "Reference block #{block_id}: cache prepared in {duration} seconds."
 msgstr ""
 
 #: src/Form/SiteSettingsFieldset.php:15 src/Site/BlockLayout/Reference.php:35
@@ -334,6 +377,21 @@ msgstr ""
 msgid ""
 "Reference pages for selected classes and properties [deprecated: use page "
 "block]"
+msgstr ""
+
+#: src/Form/ConfigForm.php:17
+msgid "Lifetime of the cache of the slow references (hours)"
+msgstr ""
+
+#: src/Form/ConfigForm.php:18
+msgid ""
+"On a big base, the references of the blocks and pages are kept when they "
+"take more than one second to compute, then refreshed in background. Set 0 to "
+"disable the cache."
+msgstr ""
+
+#: src/Form/ConfigForm.php:30 src/Form/ConfigForm.php:34
+msgid "Clear the cache"
 msgstr ""
 
 #: src/Form/ReferenceTreeFieldset.php:35 src/Form/ReferenceFieldset.php:40
@@ -526,54 +584,54 @@ msgid ""
 "classes."
 msgstr ""
 
-#: src/Stdlib/References.php:433
+#: src/Stdlib/References.php:555
 msgid ""
 "This output format is deprecated. Set a string key to metadata to use the "
 "new format or append option \"single_reference_format\" to remove this "
 "warning."
 msgstr ""
 
-#: src/Stdlib/References.php:781
+#: src/Stdlib/References.php:966
 msgid ""
 "To get references, to pass the option \"values\" as main key is deprecated. "
 "it should be set as a sub-key of filters."
 msgstr ""
 
-#: src/Stdlib/References.php:788
+#: src/Stdlib/References.php:973
 msgid ""
 "To get references, to pass the option \"data\" as main key is deprecated in "
 "favor of \"data_type\"."
 msgstr ""
 
-#: src/Stdlib/References.php:795
+#: src/Stdlib/References.php:980
 msgid ""
 "To get references, to pass the option \"datatypes\" in filters is deprecated "
 "in favor of \"data_types\"."
 msgstr ""
 
-#: src/Stdlib/References.php:889
+#: src/Stdlib/References.php:1075
 msgid ""
 "To get references, the empty string as option for languages is deprecated in "
 "favor of null or the string \"null\"."
 msgstr ""
 
-#: src/Stdlib/References.php:932
+#: src/Stdlib/References.php:1124
 msgid ""
 "The order for facets is \"by a list of values\", but no values are defined."
 msgstr ""
 
-#: src/Stdlib/References.php:2845
+#: src/Stdlib/References.php:3039
 msgid "Owners"
 msgstr ""
 
-#: src/Stdlib/References.php:2847
+#: src/Stdlib/References.php:3041
 msgid "Access"
 msgstr ""
 
-#: config/module.config.php:37
+#: config/module.config.php:41
 msgid "Reference grid"
 msgstr ""
 
-#: config/module.config.php:38
+#: config/module.config.php:42
 msgid "Reference (index)"
 msgstr ""
