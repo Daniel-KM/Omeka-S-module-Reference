@@ -224,9 +224,9 @@ class References
      *     "resources".
      *   - page (int): the page to output, the first one in most of the cases.
      *   - per_page (int): the number of references to output.
-     *   - sort_by (string): "alphabetic" (default), "total", "values", or any
-     *     available column in the table of the database. For values, they
-     *     should be set as filters values.
+     *   - sort_by (string): "alphabetic" (default), "total", "values", or an
+     *     output column ("val", "first", "initial", "type" or "lang"). For
+     *     values, they should be set as filters values.
      *   - sort_order (string): "asc" (default) or "desc".
      *   - filters (array): Limit values to the specified data. The passed
      *     settings may be a string separated by "|" (recommended) or ",", that
@@ -855,7 +855,8 @@ class References
         $options = [
             // Options to filter, limit and sort results (used for sql).
             'resource_name' => $resourceName,
-            'sort_by' => $options['sort_by'] ?? 'alphabetic',
+            // The column is set as is in the query, so it must be checked.
+            'sort_by' => in_array($options['sort_by'] ?? null, ['alphabetic', 'total', 'values', 'val', 'first', 'initial', 'type', 'lang'], true) ? $options['sort_by'] : 'alphabetic',
             'sort_order' => strcasecmp((string) $options['sort_order'], 'desc') === 0 ? 'DESC' : 'ASC',
             'page' => !is_numeric($options['page']) || !(int) $options['page'] ? $defaultOptions['page'] : (int) $options['page'],
             'per_page' => !is_numeric($options['per_page']) || !(int) $options['per_page'] ? $defaultOptions['per_page'] : (int) $options['per_page'],
@@ -932,6 +933,12 @@ class References
             $options['filters']['end'] = $explode($options['filters']['end']);
         }
         $options['filters']['end'] = $cleanNoTrim($options['filters']['end']);
+
+        // An output column exists only with its option.
+        $sortColumnOptions = ['first' => 'first', 'initial' => 'initial', 'type' => 'data_type', 'lang' => 'lang'];
+        if (isset($sortColumnOptions[$options['sort_by']]) && empty($options[$sortColumnOptions[$options['sort_by']]])) {
+            $options['sort_by'] = 'alphabetic';
+        }
 
         // Check for sort by values when no values are defined.
         if ($options['sort_by'] === 'values' && empty($options['filters']['values'])) {
@@ -2292,7 +2299,7 @@ class References
                 // Any available column.
                 $qb
                     ->orderBy($sortBy, $sortOrder)
-                    ->orderBy('val', 'ASC');
+                    ->addOrderBy('val', 'ASC');
                 break;
         }
 
