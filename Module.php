@@ -28,6 +28,7 @@ if (!defined('COMMON_PSR4_FALLBACK')) {
 use Common\Stdlib\PsrMessage;
 use Common\TraitModule;
 use Laminas\EventManager\SharedEventManagerInterface;
+use Laminas\Mvc\Controller\AbstractController;
 use Laminas\Mvc\MvcEvent;
 use Omeka\Module\AbstractModule;
 
@@ -99,6 +100,19 @@ class Module extends AbstractModule
                 'The php extension "intl" is recommended to fix issues with diacritic letters.' // @translate
             ));
         }
+    }
+
+    public function handleConfigForm(AbstractController $controller)
+    {
+        if (!$this->handleConfigFormAuto($controller)) {
+            return false;
+        }
+        if ($controller->getRequest()->getPost('reference_cache_clear')) {
+            $this->getServiceLocator()->get('Reference\ResultsCache')->clear();
+            $controller->messenger()->addSuccess('The cache of the references was cleared.'); // @translate
+        }
+        $this->redirectToConfigFormOnApply($controller);
+        return true;
     }
 
     public function attachListeners(SharedEventManagerInterface $sharedEventManager): void
