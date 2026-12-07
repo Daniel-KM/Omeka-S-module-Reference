@@ -2621,22 +2621,49 @@ class References
         $qb = $this->connection->createQueryBuilder();
         $expr = $qb->expr();
 
+        // The references are counted like in listDataForProperties().
+        $mainTypes = [
+            'value' => 'value.value',
+            'resource' => 'value_resource.title',
+            'uri' => 'value.uri',
+        ];
+        if ($this->optionsCurrent['filters']['main_types']) {
+            $mainTypes = array_intersect_key($mainTypes, $this->optionsCurrent['filters']['main_types']);
+        }
+        $mainTypesString = count($mainTypes) === 1
+            ? reset($mainTypes)
+            : 'COALESCE(' . implode(', ', $mainTypes) . ')';
+        if ($this->optionsCurrent['locale']) {
+            $val = 'value.value';
+            $qb
+                ->andWhere($expr->in('value.lang', ':locales'))
+                ->setParameter('locales', $this->optionsCurrent['locale'], Connection::PARAM_STR_ARRAY);
+        } elseif ($this->supportAnyValue && $mainTypesString === 'value_resource.title') {
+            // Same grouping than the list.
+            $val = 'value.value_resource_id';
+        } else {
+            $val = $mainTypesString;
+        }
+
         $qb
-            ->select(
-                // Here, this is the count of references, not resources.
-                'COUNT(value.value)'
-            )
-            ->distinct()
+            ->select("COUNT(DISTINCT $val)")
             ->from('value', 'value')
             ->innerJoin('value', 'resource', 'resource', $expr->eq('resource.id', 'value.resource_id'))
             ->andWhere($expr->in('value.property_id', ':properties'))
             ->setParameter('properties', $propertyIds, Connection::PARAM_INT_ARRAY)
-            ->andWhere($expr->isNotNull('value.value'))
         ;
+        if (isset($mainTypes['resource'])) {
+            $qb
+                ->leftJoin('value', 'resource', 'value_resource', $expr->eq('value_resource.id', 'value.value_resource_id'));
+        }
 
         $this
             ->filterByResourceType($qb)
             ->filterByVisibility($qb, 'properties')
+            ->filterByMainType($qb)
+            ->filterByDataType($qb)
+            ->filterByLanguage($qb)
+            ->filterByBeginOrEnd($qb, $this->optionsCurrent['locale'] ? $val : $mainTypesString)
             ->searchQuery($qb);
 
         return (int) $qb->execute()->fetchOne();
