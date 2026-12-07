@@ -18,6 +18,7 @@ use Reference\Stdlib\References as ReferencesService;
  * @method array getOptions($key = null)
  * @method array list()
  * @method array count()
+ * @method array countResources()
  * @method array initials()
  */
 class References extends AbstractPlugin

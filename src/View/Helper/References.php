@@ -130,9 +130,7 @@ class References extends AbstractHelper
     }
 
     /**
-     * Count the total of distinct element texts for terms.
-     *
-     * If total is not correct, reindex the references in main settings.
+     * Count the references (headings of the list) for fields.
      *
      * @uses \Reference\Stdlib\References::count()
      * Unlike References::count(), it has arguments and may return an integer.
@@ -144,11 +142,31 @@ class References extends AbstractHelper
      */
     public function count($metadata = null, ?array $query = [], ?array $options = [])
     {
+        return $this->countWith('count', $metadata, $query, $options);
+    }
+
+    /**
+     * Count the resources with a reference for fields.
+     *
+     * @uses \Reference\Stdlib\References::countResources()
+     *
+     * @param string|array $metadata
+     * @param array $query
+     * @param array $options
+     * @return int|array The total or an associative array with the metadata and the total.
+     */
+    public function countResources($metadata = null, ?array $query = [], ?array $options = [])
+    {
+        return $this->countWith('countResources', $metadata, $query, $options);
+    }
+
+    protected function countWith(string $method, $metadata, ?array $query, ?array $options)
+    {
         $isSingle = !is_array($metadata);
         if ($isSingle) {
             $metadata = ['fields' => $metadata];
         }
-        $result = $this->references->__invoke($metadata, $query, $options)->count();
+        $result = $this->references->__invoke($metadata, $query, $options)->$method();
         return $isSingle
             ? ($result ? reset($result) : 0)
             : $result;

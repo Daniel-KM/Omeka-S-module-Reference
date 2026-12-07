@@ -590,6 +590,22 @@ class References
      */
     public function count(): array
     {
+        return $this->countFields(false);
+    }
+
+    /**
+     * Count the resources with a reference of a property, a class, a template
+     * or an item set.
+     *
+     * @return int[] The number of resources for each field, according to query.
+     */
+    public function countResources(): array
+    {
+        return $this->countFields(true);
+    }
+
+    protected function countFields(bool $countResources): array
+    {
         $fields = $this->getMetadata();
         if (empty($fields)) {
             return [];
@@ -612,16 +628,16 @@ class References
             $ids = array_values(array_unique(array_map('intval', array_column($dataFields['output']['o:request']['o:field'], 'o:id'))));
             switch ($dataFields['type']) {
                 case 'properties':
-                    $result[$keyResult] = $this->countForProperties($ids);
+                    $result[$keyResult] = $this->countForProperties($ids, $countResources);
                     break;
                 case 'resource_classes':
-                    $result[$keyResult] = $this->countForResourceClasses($ids);
+                    $result[$keyResult] = $this->countForResourceClasses($ids, $countResources);
                     break;
                 case 'resource_templates':
-                    $result[$keyResult] = $this->countForResourceTemplates($ids);
+                    $result[$keyResult] = $this->countForResourceTemplates($ids, $countResources);
                     break;
                 case 'item_sets':
-                    $result[$keyResult] = $this->countForItemSets($ids);
+                    $result[$keyResult] = $this->countForItemSets($ids, $countResources);
                     break;
                 default:
                     $result[$keyResult] = 0;
@@ -2602,26 +2618,20 @@ class References
     }
 
     /**
-     * Count the total of distinct values for a list of properties.
+     * Count the distinct values or the resources for a list of properties.
      *
-     * @return int The number of references for each type, according to query.
+     * The values are counted like in listDataForProperties().
      */
-    protected function countForProperties(array $propertyIds): int
+    protected function countForProperties(array $propertyIds, bool $countResources): int
     {
         if (empty($propertyIds)) {
             return 0;
         }
 
-        // Used dbal queries instead of orm to get some columns.
-        // See doctrine/orm#5961 or doctrine/orm#5980).
-
-        // The check of visibility is done manually with DBAL, unlike ORM.
-
         /** @var \Doctrine\DBAL\Query\QueryBuilder $qb */
         $qb = $this->connection->createQueryBuilder();
         $expr = $qb->expr();
 
-        // The references are counted like in listDataForProperties().
         $mainTypes = [
             'value' => 'value.value',
             'resource' => 'value_resource.title',
@@ -2646,7 +2656,7 @@ class References
         }
 
         $qb
-            ->select("COUNT(DISTINCT $val)")
+            ->select($countResources ? 'COUNT(DISTINCT resource.id)' : "COUNT(DISTINCT $val)")
             ->from('value', 'value')
             ->innerJoin('value', 'resource', 'resource', $expr->eq('resource.id', 'value.resource_id'))
             ->andWhere($expr->in('value.property_id', ':properties'))
@@ -2655,6 +2665,12 @@ class References
         if (isset($mainTypes['resource'])) {
             $qb
                 ->leftJoin('value', 'resource', 'value_resource', $expr->eq('value_resource.id', 'value.value_resource_id'));
+        }
+        if ($countResources) {
+            // A resource without the reference, for example a value without
+            // the main types, is not counted.
+            $qb
+                ->andWhere($expr->isNotNull($val));
         }
 
         $this
@@ -2670,9 +2686,9 @@ class References
     }
 
     /**
-     * Count the distinct titles for a list of resource classes.
+     * Count the distinct titles or the resources for a list of resource classes.
      */
-    protected function countForResourceClasses(array $resourceClassIds): int
+    protected function countForResourceClasses(array $resourceClassIds, bool $countResources): int
     {
         if (empty($resourceClassIds)) {
             return 0;
@@ -2683,7 +2699,7 @@ class References
         $expr = $qb->expr();
 
         $qb
-            ->select('COUNT(DISTINCT resource.title)')
+            ->select($countResources ? 'COUNT(DISTINCT resource.id)' : 'COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->andWhere($expr->in('resource.resource_class_id', ':resource_classes'))
             ->setParameter('resource_classes', $resourceClassIds, Connection::PARAM_INT_ARRAY);
@@ -2698,9 +2714,9 @@ class References
     }
 
     /**
-     * Count the distinct titles for a list of resource templates.
+     * Count the distinct titles or the resources for a list of templates.
      */
-    protected function countForResourceTemplates(array $resourceTemplateIds): int
+    protected function countForResourceTemplates(array $resourceTemplateIds, bool $countResources): int
     {
         if (empty($resourceTemplateIds)) {
             return 0;
@@ -2711,7 +2727,7 @@ class References
         $expr = $qb->expr();
 
         $qb
-            ->select('COUNT(DISTINCT resource.title)')
+            ->select($countResources ? 'COUNT(DISTINCT resource.id)' : 'COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->andWhere($expr->in('resource.resource_template_id', ':resource_templates'))
             ->setParameter('resource_templates', $resourceTemplateIds, Connection::PARAM_INT_ARRAY);
@@ -2726,11 +2742,13 @@ class References
     }
 
     /**
-     * Count the distinct titles for a list of item sets.
+     * Count the distinct titles or the items for a list of item sets.
      */
-    protected function countForItemSets(array $itemSetIds): int
+    protected function countForItemSets(array $itemSetIds, bool $countResources): int
     {
-        if (empty($itemSetIds)) {
+        if (empty($itemSetIds)
+            || !in_array($this->optionsCurrent['resource_name'], ['items', 'resources'])
+        ) {
             return 0;
         }
 
@@ -2738,12 +2756,8 @@ class References
         $qb = $this->connection->createQueryBuilder();
         $expr = $qb->expr();
 
-        if (!in_array($this->optionsCurrent['resource_name'], ['items', 'resources'])) {
-            return 0;
-        }
-
         $qb
-            ->select('COUNT(DISTINCT resource.title)')
+            ->select($countResources ? 'COUNT(DISTINCT resource.id)' : 'COUNT(DISTINCT resource.title)')
             ->from('resource', 'resource')
             ->innerJoin('resource', 'item', 'res', $expr->eq('res.id', 'resource.id'))
             // See \Omeka\Api\Adapter\ItemAdapter::buildQuery()
