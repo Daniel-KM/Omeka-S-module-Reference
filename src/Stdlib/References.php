@@ -21,6 +21,21 @@ class References
      *
      * The spaces are last, because the sql trims them in this order.
      */
+    /**
+     * Fields of the resources listed by reference, available in table resource.
+     */
+    const RESOURCE_COLUMNS = [
+        'o:id' => 'resource.id',
+        'o:title' => 'resource.title',
+        'o:is_public' => 'resource.is_public',
+        'o:created' => 'resource.created',
+        'o:modified' => 'resource.modified',
+        'o:resource_class' => 'resource.resource_class_id',
+        'o:resource_template' => 'resource.resource_template_id',
+        'o:owner' => 'resource.owner_id',
+        'o:thumbnail' => 'resource.thumbnail_id',
+    ];
+
     const SKIPPED_LEADING_CHARACTERS = ['ʿ', 'ʾ', "'", '‘', '’', '"', '“', '«', '[', '(', '¡', '¿', "\u{00A0}", "\u{202F}", ' '];
 
     /**
@@ -2350,7 +2365,6 @@ class References
         }
 
         $result = $qb->execute()->fetchAllAssociative();
-
         if (!count($result)) {
             return [];
         }
@@ -2358,246 +2372,21 @@ class References
         if ($this->optionsCurrent['output'] === 'associative') {
             // Array column cannot be used in one step, because the null value
             // (no title) should be converted to "", not to "0".
-            // $result = array_column($result, 'total', 'val');
             $result = array_combine(
                 array_column($result, 'val'),
-                array_column($result, 'total')
+                array_map('intval', array_column($result, 'total'))
             );
-
             if (!$this->optionsCurrent['include_without_meta']) {
                 unset($result['']);
             }
-
-            return array_map('intval', $result);
+            return $result;
         }
 
         $first = reset($result);
-        if ($this->optionsCurrent['initial']) {
-            if (extension_loaded('intl')) {
-                static $transliterator;
-                $transliterator ??= \Transliterator::createFromRules(':: NFD; :: [:Nonspacing Mark:] Remove; :: NFC;');
-                $result = array_map(function ($v) use ($transliterator) {
-                    $v['total'] = (int) $v['total'];
-                    $v['initial'] = $transliterator->transliterate((string) $v['initial']);
-                    return $v;
-                }, $result);
-            } elseif (extension_loaded('iconv')) {
-                $result = array_map(function ($v) {
-                    $v['total'] = (int) $v['total'];
-                    $trans = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $v['initial']);
-                    $v['initial'] = $trans === false ? (string) $v['initial'] : $trans;
-                    return $v;
-                }, $result);
-            } else {
-                // Convert null into empty string.
-                $result = array_map(function ($v) {
-                    $v['total'] = (int) $v['total'];
-                    $v['initial'] = (string) $v['initial'];
-                    return $v;
-                }, $result);
-            }
-        } else {
-            $result = array_map(function ($v) {
-                $v['total'] = (int) $v['total'];
-                return $v;
-            }, $result);
-        }
+        $result = array_map($this->rowNormalizer($first), $result);
 
-        $hasFirst = array_key_exists('first', $first);
-        if ($hasFirst) {
-            $result = array_map(function ($v) {
-                $v['first'] = (int) $v['first'] ?: null;
-                return $v;
-            }, $result);
-        }
-
-        $hasListBy = array_key_exists('resources', $first);
-        if ($hasListBy) {
-            $listByMax = $this->optionsCurrent['list_by_max'];
-            $explodeResources = function (array $result) use ($listByMax): array {
-                return array_map(function ($v) use ($listByMax) {
-                    $list = explode(chr(0x1D), (string) $v['resources']);
-                    $list = array_map(fn ($vv) => explode(chr(0x1F), $vv, 2), $listByMax ? array_slice($list, 0, $listByMax) : $list);
-                    $v['resources'] = array_column($list, 1, 0);
-                    return $v;
-                }, $result);
-            };
-            $result = $explodeResources($result);
-
-            if ($this->optionsCurrent['fields']) {
-                $fields = array_fill_keys($this->optionsCurrent['fields'], true);
-
-                // Collect all resource IDs from all reference values.
-                $allResourceIds = [];
-                foreach ($result as $v) {
-                    if (!empty($v['resources'])) {
-                        $allResourceIds = array_merge($allResourceIds, array_keys($v['resources']));
-                    }
-                }
-                $allResourceIds = array_unique(array_map('intval', $allResourceIds));
-
-                // Fields available directly in the resource table.
-                $resourceTableFields = [
-                    'o:id' => 'resource.id',
-                    'o:title' => 'resource.title',
-                    'o:is_public' => 'resource.is_public',
-                    'o:created' => 'resource.created',
-                    'o:modified' => 'resource.modified',
-                    'o:resource_class' => 'resource.resource_class_id',
-                    'o:resource_template' => 'resource.resource_template_id',
-                    'o:owner' => 'resource.owner_id',
-                    'o:thumbnail' => 'resource.thumbnail_id',
-                ];
-
-                // Separate resource fields from property fields.
-                $requestedFields = array_keys($fields);
-                $resourceFields = array_intersect($requestedFields, array_keys($resourceTableFields));
-                $propertyFields = array_diff($requestedFields, array_keys($resourceTableFields));
-
-                $resourcesById = [];
-                if ($allResourceIds) {
-                    // Always need o:id for indexing.
-                    $needsId = !in_array('o:id', $resourceFields);
-
-                    // 1. Fetch resource table fields via SQL.
-                    if ($resourceFields || $needsId) {
-                        $columns = array_intersect_key($resourceTableFields, $fields);
-                        if ($needsId) {
-                            $columns = ['o:id' => 'resource.id'] + $columns;
-                        }
-                        $selectParts = [];
-                        foreach ($columns as $alias => $column) {
-                            $selectParts[] = $column . ' AS `' . $alias . '`';
-                        }
-                        $sql = 'SELECT ' . implode(', ', $selectParts) . ' FROM resource WHERE id IN (:ids)';
-                        $stmt = $this->connection->executeQuery($sql, ['ids' => $allResourceIds], ['ids' => Connection::PARAM_INT_ARRAY]);
-                        $rows = $stmt->fetchAllAssociative();
-                        foreach ($rows as $row) {
-                            $resourceData = [];
-                            foreach ($row as $key => $value) {
-                                // Skip o:id if not explicitly requested.
-                                if ($key === 'o:id' && $needsId && !isset($fields['o:id'])) {
-                                    continue;
-                                }
-                                // Convert FK fields to nested object with o:id.
-                                if (in_array($key, ['o:resource_class', 'o:resource_template', 'o:owner', 'o:thumbnail'])) {
-                                    $resourceData[$key] = $value ? ['o:id' => (int) $value] : null;
-                                } elseif ($key === 'o:id') {
-                                    $resourceData[$key] = (int) $value;
-                                } elseif ($key === 'o:is_public') {
-                                    $resourceData[$key] = (bool) $value;
-                                } else {
-                                    $resourceData[$key] = $value;
-                                }
-                            }
-                            $resourcesById[(int) $row['o:id']] = $resourceData;
-                        }
-                    }
-
-                    // 2. Fetch property values via SQL.
-                    if ($propertyFields) {
-                        // Get property IDs from terms using easyMeta (cached).
-                        $propertyIds = $this->easyMeta->propertyIds($propertyFields);
-                        // Build reverse map: property_id => term.
-                        $propertyIdToTerm = array_flip($propertyIds);
-
-                        // Initialize empty arrays for each property on each resource.
-                        foreach ($allResourceIds as $id) {
-                            if (!isset($resourcesById[$id])) {
-                                $resourcesById[$id] = [];
-                            }
-                            foreach ($propertyFields as $term) {
-                                $resourcesById[$id][$term] = [];
-                            }
-                        }
-
-                        // Skip query if no valid properties found.
-                        $valueRows = [];
-                        if ($propertyIds) {
-                            // Build visibility condition based on user permissions.
-                            // @see filterByVisibility()
-                            if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
-                                // Admin: no visibility filter.
-                                $visibilityCondition = '1 = 1';
-                                $params = ['ids' => $allResourceIds, 'property_ids' => array_values($propertyIds)];
-                                $types = ['ids' => Connection::PARAM_INT_ARRAY, 'property_ids' => Connection::PARAM_INT_ARRAY];
-                            } elseif ($this->user) {
-                                // Logged-in user: public values or own resources.
-                                $visibilityCondition = '(v.is_public = 1 OR r.owner_id = :user_id)';
-                                $params = [
-                                    'ids' => $allResourceIds,
-                                    'property_ids' => array_values($propertyIds),
-                                    'user_id' => (int) $this->user->getId(),
-                                ];
-                                $types = [
-                                    'ids' => Connection::PARAM_INT_ARRAY,
-                                    'property_ids' => Connection::PARAM_INT_ARRAY,
-                                    'user_id' => ParameterType::INTEGER,
-                                ];
-                            } else {
-                                // Anonymous: public values only.
-                                $visibilityCondition = 'v.is_public = 1';
-                                $params = ['ids' => $allResourceIds, 'property_ids' => array_values($propertyIds)];
-                                $types = ['ids' => Connection::PARAM_INT_ARRAY, 'property_ids' => Connection::PARAM_INT_ARRAY];
-                            }
-
-                            $sql = <<<SQL
-                                SELECT
-                                    v.resource_id,
-                                    v.property_id,
-                                    v.type,
-                                    v.value,
-                                    v.lang,
-                                    v.uri,
-                                    v.value_resource_id
-                                FROM `value` v
-                                INNER JOIN `resource` r ON r.id = v.resource_id
-                                WHERE v.resource_id IN (:ids)
-                                AND v.property_id IN (:property_ids)
-                                AND $visibilityCondition
-                                ORDER BY v.resource_id, v.id
-                                SQL;
-                            $stmt = $this->connection->executeQuery($sql, $params, $types);
-                            $valueRows = $stmt->fetchAllAssociative();
-                        }
-
-                        foreach ($valueRows as $row) {
-                            $resourceId = (int) $row['resource_id'];
-                            $propertyId = (int) $row['property_id'];
-                            $term = $propertyIdToTerm[$propertyId] ?? null;
-                            if ($term === null) {
-                                continue;
-                            }
-                            $valueData = [
-                                'type' => $row['type'],
-                                '@value' => $row['value'],
-                            ];
-                            if ($row['lang']) {
-                                $valueData['@language'] = $row['lang'];
-                            }
-                            if ($row['uri']) {
-                                $valueData['@id'] = $row['uri'];
-                            }
-                            if ($row['value_resource_id']) {
-                                $valueData['value_resource_id'] = (int) $row['value_resource_id'];
-                            }
-                            $resourcesById[$resourceId][$term][] = $valueData;
-                        }
-                    }
-                }
-
-                // Distribute fetched resources back to their reference values.
-                $result = array_map(function ($v) use ($resourcesById) {
-                    if (empty($v['resources'])) {
-                        return $v;
-                    }
-                    $v['resources'] = array_filter(array_map(
-                        fn ($id) => $resourcesById[(int) $id] ?? [],
-                        array_keys($v['resources'])
-                    ));
-                    return $v;
-                }, $result);
-            }
+        if (array_key_exists('resources', $first) && $this->optionsCurrent['fields']) {
+            $result = $this->appendResourcesFields($result);
         }
 
         if ($this->optionsCurrent['include_without_meta']) {
@@ -2613,8 +2402,186 @@ class References
         }
 
         return array_filter($result, fn ($v): bool => $v['val'] !== ''
-                || $v['type'] === 'uri'
-                || strpos($v['type'], 'resource') === 0);
+            || $v['type'] === 'uri'
+            || strpos($v['type'], 'resource') === 0);
+    }
+
+    /**
+     * Get a function to cast the columns of a row of references.
+     */
+    protected function rowNormalizer(array $first): callable
+    {
+        if (!$this->optionsCurrent['initial']) {
+            $initial = null;
+        } elseif (extension_loaded('intl')) {
+            static $transliterator;
+            $transliterator ??= \Transliterator::createFromRules(':: NFD; :: [:Nonspacing Mark:] Remove; :: NFC;');
+            $initial = fn ($v): string => $transliterator->transliterate((string) $v);
+        } elseif (extension_loaded('iconv')) {
+            $initial = function ($v): string {
+                $trans = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string) $v);
+                return $trans === false ? (string) $v : $trans;
+            };
+        } else {
+            $initial = fn ($v): string => (string) $v;
+        }
+
+        $hasFirst = array_key_exists('first', $first);
+        $hasListBy = array_key_exists('resources', $first);
+        $listByMax = $this->optionsCurrent['list_by_max'];
+
+        return function (array $v) use ($initial, $hasFirst, $hasListBy, $listByMax): array {
+            $v['total'] = (int) $v['total'];
+            if ($initial) {
+                $v['initial'] = $initial($v['initial']);
+            }
+            if ($hasFirst) {
+                $v['first'] = (int) $v['first'] ?: null;
+            }
+            if ($hasListBy) {
+                $list = explode(chr(0x1D), (string) $v['resources']);
+                if ($listByMax) {
+                    $list = array_slice($list, 0, $listByMax);
+                }
+                $list = array_map(fn ($vv) => explode(chr(0x1F), $vv, 2), $list);
+                $v['resources'] = array_column($list, 1, 0);
+            }
+            return $v;
+        };
+    }
+
+    /**
+     * Replace the titles of the resources listed by reference by their fields.
+     */
+    protected function appendResourcesFields(array $result): array
+    {
+        $fields = $this->optionsCurrent['fields'];
+
+        $ids = [];
+        foreach ($result as $v) {
+            foreach (array_keys($v['resources'] ?? []) as $id) {
+                $ids[(int) $id] = (int) $id;
+            }
+        }
+        $ids = array_values($ids);
+        if (!$ids) {
+            return $result;
+        }
+
+        $resourcesById = $this->fetchResourceColumns($ids, $fields);
+
+        $propertyTerms = array_values(array_unique(array_diff($fields, array_keys(self::RESOURCE_COLUMNS))));
+        if ($propertyTerms) {
+            $emptyTerms = array_fill_keys($propertyTerms, []);
+            foreach ($ids as $id) {
+                $resourcesById[$id] = ($resourcesById[$id] ?? []) + $emptyTerms;
+            }
+            foreach ($this->fetchResourceValues($ids, $propertyTerms) as $id => $termValues) {
+                foreach ($termValues as $term => $values) {
+                    $resourcesById[$id][$term] = $values;
+                }
+            }
+        }
+
+        return array_map(function ($v) use ($resourcesById) {
+            if (!empty($v['resources'])) {
+                $v['resources'] = array_filter(array_map(
+                    fn ($id) => $resourcesById[(int) $id] ?? [],
+                    array_keys($v['resources'])
+                ));
+            }
+            return $v;
+        }, $result);
+    }
+
+    /**
+     * Get the requested columns of the table resource, by resource id.
+     */
+    protected function fetchResourceColumns(array $ids, array $fields): array
+    {
+        $columns = array_intersect_key(self::RESOURCE_COLUMNS, array_flip($fields));
+        // The id is always needed for indexing.
+        $sql = 'SELECT resource.id AS `_id`';
+        foreach ($columns as $alias => $column) {
+            $sql .= ", $column AS `$alias`";
+        }
+        $sql .= ' FROM resource WHERE id IN (:ids)';
+        $rows = $this->connection->executeQuery($sql, ['ids' => $ids], ['ids' => Connection::PARAM_INT_ARRAY])->fetchAllAssociative();
+
+        $resourcesById = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['_id'];
+            unset($row['_id']);
+            foreach ($row as $key => $value) {
+                if (in_array($key, ['o:resource_class', 'o:resource_template', 'o:owner', 'o:thumbnail'])) {
+                    $row[$key] = $value ? ['o:id' => (int) $value] : null;
+                } elseif ($key === 'o:id') {
+                    $row[$key] = (int) $value;
+                } elseif ($key === 'o:is_public') {
+                    $row[$key] = (bool) $value;
+                }
+            }
+            $resourcesById[$id] = $row;
+        }
+        return $resourcesById;
+    }
+
+    /**
+     * Get the visible values of properties, by resource id and term.
+     */
+    protected function fetchResourceValues(array $ids, array $terms): array
+    {
+        $propertyIds = $this->easyMeta->propertyIds($terms);
+        if (!$propertyIds) {
+            return [];
+        }
+        $propertyIdToTerm = array_flip($propertyIds);
+
+        $params = ['ids' => $ids, 'property_ids' => array_values($propertyIds)];
+        $types = ['ids' => Connection::PARAM_INT_ARRAY, 'property_ids' => Connection::PARAM_INT_ARRAY];
+        // @see filterByVisibility()
+        if ($this->acl->userIsAllowed(\Omeka\Entity\Resource::class, 'view-all')) {
+            $visibility = '1 = 1';
+        } elseif ($this->user) {
+            $visibility = '(v.is_public = 1 OR r.owner_id = :user_id)';
+            $params['user_id'] = (int) $this->user->getId();
+            $types['user_id'] = ParameterType::INTEGER;
+        } else {
+            $visibility = 'v.is_public = 1';
+        }
+
+        $sql = <<<SQL
+            SELECT v.resource_id, v.property_id, v.type, v.value, v.lang, v.uri, v.value_resource_id
+            FROM `value` v
+            INNER JOIN `resource` r ON r.id = v.resource_id
+            WHERE v.resource_id IN (:ids)
+                AND v.property_id IN (:property_ids)
+                AND $visibility
+            ORDER BY v.resource_id, v.id
+            SQL;
+
+        $result = [];
+        foreach ($this->connection->executeQuery($sql, $params, $types)->fetchAllAssociative() as $row) {
+            $term = $propertyIdToTerm[(int) $row['property_id']] ?? null;
+            if ($term === null) {
+                continue;
+            }
+            $value = [
+                'type' => $row['type'],
+                '@value' => $row['value'],
+            ];
+            if ($row['lang']) {
+                $value['@language'] = $row['lang'];
+            }
+            if ($row['uri']) {
+                $value['@id'] = $row['uri'];
+            }
+            if ($row['value_resource_id']) {
+                $value['value_resource_id'] = (int) $row['value_resource_id'];
+            }
+            $result[(int) $row['resource_id']][$term][] = $value;
+        }
+        return $result;
     }
 
     /**
