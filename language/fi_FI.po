@@ -1,0 +1,513 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-02 00:00+0000\n"
+"PO-Revision-Date: 2026-12-07 11:28+0200\n"
+"Last-Translator: Matti Lassila <matti.lassila@gmail.com>\n"
+"Language-Team: Finnish (Finland) (https://app.transifex.com/omeka/teams/14184/fi_FI/)\n"
+"Language: fi_FI\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: data/scripts/upgrade.php:37 Module.php:85
+#, php-format
+msgid "The module %1$s should be upgraded to version %2$s or later."
+msgstr "Moduuli %1$s on päivitettävä versioon %2$s tai uudempaan."
+
+#: data/scripts/upgrade.php:41
+msgid "Missing requirement. Unable to upgrade."
+msgstr "Puuttuva vaatimus. Päivitystä ei voida suorittaa."
+
+#: src/Controller/ApiController.php:143
+msgid "Method Not Allowed"
+msgstr "Menetelmä ei ole sallittu"
+
+#: src/Site/BlockLayout/Reference.php:131
+msgid "Choose one or more properties or one or more resource classes."
+msgstr "Valitse vähintään yksi ominaisuus tai resurssiluokka."
+
+#: src/Site/BlockLayout/Reference.php:132
+msgid "With the layout template \"Reference Index\", the pages for the selected terms should be created manually with the terms as slug, with the \":\" replaced by a \"-\"."
+msgstr "Kun käytetään asettelumallia \"Hakemisto\", valittujen termien sivut on luotava käsin siten, että termit ovat polkutunnuksina ja \":\" korvataan merkillä \"-\"."
+
+#: view/common/block-layout/reference-tree.phtml:20 view/common/block-layout/reference.phtml:23 view/common/block-template/reference-grid.phtml:23 view/common/block-template/reference-index.phtml:16
+msgid "There is no references."
+msgstr "Hakemistoja ei ole."
+
+#: view/common/reference-grid.phtml:86 view/common/reference.phtml:74
+msgid "See all…"
+msgstr "Näytä kaikki…"
+
+#: view/common/reference-grid.phtml:87 view/common/reference.phtml:75
+#, php-format
+msgid "And %d more."
+msgstr "Ja vielä %d."
+
+#: view/common/reference-grid.phtml:130
+msgid "See resources"
+msgstr "Näytä resurssit"
+
+#: view/common/reference-grid.phtml:136 view/common/reference-grid.phtml:146
+#, php-format
+msgid "(%d resources)"
+msgstr "(%d resurssia)"
+
+#: view/common/reference-grid.phtml:137 view/common/reference-grid.phtml:147
+#, php-format
+msgid "(%d resource)"
+msgstr "(%d resurssi)"
+
+#: view/common/reference-grid.phtml:251
+msgid "List"
+msgstr "Luettelo"
+
+#: view/common/reference-index.phtml:30
+#, php-format
+msgid "%s (%d)"
+msgstr "%s (%d)"
+
+#: view/common/reference-index.phtml:34 view/reference/site/reference/browse.phtml:38 view/reference/site/reference/browse.phtml:67
+#, php-format
+msgid "Browse %s"
+msgstr "Selaa: %s"
+
+#: view/reference/admin/reference/browse.phtml:43
+msgid "Count"
+msgstr "Määrä"
+
+#: view/reference/admin/reference/browse.phtml:59
+msgid "View values"
+msgstr "Näytä arvot"
+
+#: view/reference/admin/reference/browse.phtml:91 view/reference/site/reference/browse.phtml:28
+msgid "No references available."
+msgstr "Hakemistoja ei ole saatavilla."
+
+#: view/reference/admin/reference/show.phtml:24
+msgid "Term:"
+msgstr "Termi:"
+
+#: view/reference/admin/reference/show.phtml:25
+msgid "Type:"
+msgstr "Tyyppi:"
+
+#: view/reference/admin/reference/show.phtml:26
+msgid "Total:"
+msgstr "Yhteensä:"
+
+#: view/reference/admin/reference/show.phtml:26
+#, php-format
+msgid "%d references"
+msgstr "%d hakemistoa"
+
+#: view/reference/admin/reference/show.phtml:95
+#, php-format
+msgid "There are no references for \"%s\"."
+msgstr "Kohteelle \"%s\" ei ole hakemistoja."
+
+#: view/reference/admin/reference/values.phtml:30
+msgid "No values."
+msgstr "Ei arvoja."
+
+#: view/reference/site/reference/browse.phtml:58
+msgid "Main types"
+msgstr "Päätyypit"
+
+#: view/reference/site/reference/list.phtml:17
+#, php-format
+msgid "Browse items by \"%s\" (%d headings)"
+msgstr "Selaa aineistoja kentän \"%s\" mukaan (%d otsikkoa)"
+
+#: view/reference/site/reference/list.phtml:21
+#, php-format
+msgid "There is no references for \"%s\"."
+msgstr "Kohteelle \"%s\" ei ole hakemistoja."
+
+#: data/scripts/upgrade.php:186
+msgid "This release changed some features, so check your theme: the config has been moved to each site; the key \"o-module-reference:values\" is replaced by \"o:references\"; the helper $this->reference() is deprecated and is now an alias of $this->references()."
+msgstr "Tämä versio muutti joitakin toimintoja, joten tarkista teemasi: asetukset on siirretty kullekin sivustolle; avain \"o-module-reference:values\" on korvattu avaimella \"o:references\"; apufunktio $this->reference() on vanhentunut ja on nyt apufunktion $this->references() alias."
+
+#: data/scripts/upgrade.php:190
+msgid "If you want to keep old features, use release 3.4.22.3."
+msgstr "Jos haluat säilyttää vanhat toiminnot, käytä versiota 3.4.22.3."
+
+#: data/scripts/upgrade.php:240
+msgid "The main tree of references (/reference-tree) is now available only as a page block, not as a special page."
+msgstr "Hakemistopuu (/reference-tree) on nyt käytettävissä vain sivulohkona, ei erillisenä sivuna."
+
+#: data/scripts/upgrade.php:245
+msgid "A new page with the tree of references (/page/reference-tree) has been added to {count} sites with the existing config."
+msgstr "Uusi hakemistopuun sisältävä sivu (/page/reference-tree) on lisätty {count} sivustolle nykyisillä asetuksilla."
+
+#: data/scripts/upgrade.php:372
+msgid "It is possible now to limit the list of references, for example only the of subjects starting with \"a\" with argument \"filters[begin]=a\"."
+msgstr "Hakemistoa voi nyt rajata esimerkiksi näyttämään vain a-kirjaimella alkavat aiheet argumentilla \"filters[begin]=a\"."
+
+#: data/scripts/upgrade.php:377
+msgid "It is possible now to list not only references, but resources by reference, for example all documents of an author or all items with each subject."
+msgstr "Nyt voidaan luetella hakemistomerkintöjen lisäksi resursseja hakemistomerkinnöittäin, esimerkiksi kaikki tietyn tekijän asiakirjat tai kaikki aineistot aiheittain."
+
+#: data/scripts/upgrade.php:384
+msgid "It is possible now to aggregate properties (api and helper)."
+msgstr "Ominaisuuksia voi nyt yhdistää (API ja apufunktio)."
+
+#: data/scripts/upgrade.php:391
+msgid "It is possible now to filter references by data types."
+msgstr "Hakemistoja voi nyt suodattaa tietotyyppien mukaan."
+
+#: data/scripts/upgrade.php:437
+msgid "It is possible now to aggregate properties in references, for example to get list of people from properties dcterms:creator and dcterms:contributor."
+msgstr "Hakemistoissa voidaan nyt yhdistää ominaisuuksia, esimerkiksi muodostaa henkilöluettelo ominaisuuksista dcterms:creator ja dcterms:contributor."
+
+#: data/scripts/upgrade.php:441
+msgid "Warning: the name of the source properties or classes \"term\" has been replace by \"fields\" in pages, so check your theme templates if you updated the default ones of the module."
+msgstr "Varoitus: lähdeominaisuuksien tai -luokkien nimi \"term\" on korvattu sivuilla nimellä \"fields\". Tarkista siis teeman mallipohjat, jos olet muokannut moduulin oletusmallipohjia."
+
+#: data/scripts/upgrade.php:445
+msgid "It is possible now to get a specific number of initials, for example to get the list of years from standard dates."
+msgstr "Nyt voidaan hakea tietty määrä alkumerkkejä, esimerkiksi vuosiluettelo vakiomuotoisista päivämääristä."
+
+#: data/scripts/upgrade.php:452
+msgid "Many improvements were done to output references and facets a lot more quickly, in particular for big bases."
+msgstr "Hakemistojen ja fasettien tulostusta on nopeutettu monin parannuksin, erityisesti suurissa tietokannoissa."
+
+#: data/scripts/upgrade.php:486
+msgid ""
+"Because of the integration of block templates in Omeka S v4.1, you should move custom templates before upgrading the module: move following files from directory \"view/common/block-layout/\" to \"view/common/block-template/\" of each theme, except the default files "
+"\"reference.phtml\" and \"reference-tree.phtml\". Then, you should add all templates from the directory \"view/common/block-template/\" at the bottom of the file \"config/theme.ini\" of each theme, for example `block_templates.reference.reference-index = \"Reference index custom\"`. "
+"Matching files: {json}"
+msgstr ""
+"Omeka S v4.1:n lohkomallipohjien integroinnin vuoksi mukautetut mallipohjat on siirrettävä ennen moduulin päivittämistä: siirrä seuraavat tiedostot kunkin teeman hakemistosta \"view/common/block-layout/\" hakemistoon \"view/common/block-template/\", lukuun ottamatta oletustiedostoja "
+"\"reference.phtml\" ja \"reference-tree.phtml\". Lisää sitten kaikki hakemiston \"view/common/block-template/\" mallipohjat kunkin teeman \"config/theme.ini\"-tiedoston loppuun, esimerkiksi `block_templates.reference.reference-index = \"Mukautettu hakemisto\"`. Vastaavat tiedostot: "
+"{json}"
+
+#: data/scripts/upgrade.php:525
+msgid "The block Reference Index was replaced by a template layout of block Reference. You may check pages: {json}"
+msgstr "Hakemisto-lohko korvattiin Hakemisto-lohkon asettelumallilla. Voit tarkistaa sivut: {json}"
+
+#: data/scripts/upgrade.php:542
+msgid "The default heading is now <h2>. Check your theme if you customized it. You may check pages: {json}"
+msgstr "Oletusotsikko on nyt <h2>. Tarkista teemasi, jos olet mukauttanut otsikkoa. Voit tarkistaa sivut: {json}"
+
+#: data/scripts/upgrade.php:591
+msgid "The option \"heading\" was removed from block Reference and replaced by a block Heading (if module Block Plus is present) or Html. Remove it in the following files before upgrade and automatic conversion: {json}"
+msgstr "Valinta \"heading\" poistettiin Hakemisto-lohkosta ja korvattiin Otsikko-lohkolla (jos Block Plus -moduuli on käytössä) tai Html-lohkolla. Poista valinta seuraavista tiedostoista ennen päivitystä ja automaattista muunnosta: {json}"
+
+#: data/scripts/upgrade.php:700
+msgid "The setting \"template\" was moved to the new block layout settings available since Omeka S v4.1. You may check pages for styles: {json}"
+msgstr "Asetus \"template\" siirrettiin uusiin lohkoasettelun asetuksiin, jotka ovat käytettävissä Omeka S v4.1:stä alkaen. Voit tarkistaa sivujen tyylit: {json}"
+
+#: data/scripts/upgrade.php:710
+msgid "The option \"heading\" was removed from block Reference. New block \"Heading\" (if module Block Plus is present) or \"Html\" was prepended to all blocks that had a filled heading. You may check pages for styles: {json}"
+msgstr "Valinta \"heading\" poistettiin Hakemisto-lohkosta. Uusi \"Otsikko\"-lohko (jos Block Plus -moduuli on käytössä) tai \"Html\"-lohko lisättiin kaikkien niiden lohkojen alkuun, joissa oli täytetty otsikko. Voit tarkistaa sivujen tyylit: {json}"
+
+#: data/scripts/upgrade.php:720
+msgid "A template has been added to display references as list/grid (mansory)."
+msgstr "Lisättiin mallipohja, joka näyttää hakemistomerkinnät luettelona tai ruudukkona (masonry-asettelu)."
+
+#: data/scripts/upgrade.php:736
+msgid "The references with single or fallback locales was removed for now due to complex maintainability. The listing of existing references may be different when values have multiple languages. The feature could be reimplemented in a future version."
+msgstr "Yhden kielialueen tai varakielialueiden hakemistot poistettiin toistaiseksi vaikean ylläpidettävyyden vuoksi. Olemassa olevien hakemistojen luettelo voi olla erilainen, kun arvoilla on useita kieliä. Ominaisuus voidaan toteuttaa uudelleen tulevassa versiossa."
+
+#: data/scripts/upgrade.php:743
+msgid "A new {link}admin page{link_end} is available to browse all references (properties and classes) with their counts and values."
+msgstr "Uudella {link}ylläpitosivulla{link_end} voi selata kaikkia hakemistoja (ominaisuuksia ja luokkia) sekä niiden lukumääriä ja arvoja."
+
+#: data/scripts/upgrade.php:792
+msgid "Flattened {count} reference block(s) still using the legacy \"args\"/\"options\" structure."
+msgstr "Purettiin {count} hakemistolohkon vanha sisäkkäinen \"args\"/\"options\"-rakenne."
+
+#: Module.php:99
+msgid "The php extension \"intl\" is recommended to fix issues with diacritic letters."
+msgstr "PHP-laajennusta \"intl\" suositellaan tarkkeellisiin kirjaimiin liittyvien ongelmien korjaamiseksi."
+
+#: src/Form/SiteSettingsFieldset.php:15 src/Site/BlockLayout/Reference.php:35
+msgid "Reference"
+msgstr "Hakemisto"
+
+#: src/Form/SiteSettingsFieldset.php:31
+msgid "Title of the page [deprecated: use page block]"
+msgstr "Sivun otsikko [vanhentunut: käytä sivulohkoa]"
+
+#: src/Form/SiteSettingsFieldset.php:43
+msgid "Resources to link [deprecated: use page block]"
+msgstr "Linkitettävät resurssit [vanhentunut: käytä sivulohkoa]"
+
+#: src/Form/SiteSettingsFieldset.php:44 src/Form/ReferenceTreeFieldset.php:71 src/Form/ReferenceFieldset.php:69
+msgid "value_options"
+msgstr "arvovaihtoehdot"
+
+#: src/Form/SiteSettingsFieldset.php:51 src/Form/ReferenceTreeFieldset.php:78 src/Form/ReferenceFieldset.php:76
+msgid "Digital objects"
+msgstr "Digitaaliset objektit"
+
+#: src/Form/SiteSettingsFieldset.php:64
+msgid "Display [deprecated: use page block]"
+msgstr "Näyttö [vanhentunut: käytä sivulohkoa]"
+
+#: src/Form/SiteSettingsFieldset.php:67
+msgid "Headings"
+msgstr "Otsikot"
+
+#: src/Form/SiteSettingsFieldset.php:68
+msgid "Skip links"
+msgstr "Ohituslinkit"
+
+#: src/Form/SiteSettingsFieldset.php:69
+msgid "Individual total"
+msgstr "Hakemistomerkintäkohtainen määrä"
+
+#: src/Form/SiteSettingsFieldset.php:70
+msgid "Link to single records"
+msgstr "Linkitä yksittäisiin tietueisiin"
+
+#: src/Form/SiteSettingsFieldset.php:71 src/Form/ReferenceTreeFieldset.php:152 src/Form/ReferenceFieldset.php:202
+msgid "Custom url for single records"
+msgstr "Mukautettu URL yksittäisille tietueille"
+
+#: src/Form/SiteSettingsFieldset.php:85
+msgid "Reference pages for selected classes and properties [deprecated: use page block]"
+msgstr "Hakemistosivut valituille luokille ja ominaisuuksille [vanhentunut: käytä sivulohkoa]"
+
+#: src/Form/ReferenceTreeFieldset.php:35 src/Form/ReferenceFieldset.php:40
+msgid "Select properties…"
+msgstr "Valitse ominaisuudet…"
+
+#: src/Form/ReferenceTreeFieldset.php:42
+msgid "Static tree of references"
+msgstr "Staattinen hakemistopuu"
+
+#: src/Form/ReferenceTreeFieldset.php:43
+msgid ""
+"Format is: one reference by line, preceded by zero, one or more \"-\" to indicate the hierarchy level.\n"
+"Separate the \"-\" and the reference with a space. Empty lines are not considered.\n"
+"Note: sql does case insensitive searches, so all references should be case-insensitively unique."
+msgstr ""
+"Muoto on seuraava: yksi hakemistomerkintä kullakin rivillä, ja sen edessä nolla, yksi tai useampi \"-\" hierarkiatason ilmaisemiseksi.\n"
+"Erota \"-\" ja hakemistomerkintä välilyönnillä. Tyhjiä rivejä ei huomioida.\n"
+"Huomautus: SQL-haut eivät erottele kirjainkokoa, joten kaikkien hakemistomerkintöjen on oltava yksilöllisiä kirjainkoosta riippumatta."
+
+#: src/Form/ReferenceTreeFieldset.php:52
+msgid ""
+"Europe\n"
+"- France\n"
+"-- Paris\n"
+"- United Kingdom\n"
+"-- England\n"
+"--- London\n"
+"Asia\n"
+"- Japan\n"
+msgstr ""
+"Eurooppa\n"
+"- Ranska\n"
+"-- Pariisi\n"
+"- Yhdistynyt kuningaskunta\n"
+"-- Englanti\n"
+"--- Lontoo\n"
+"Aasia\n"
+"- Japani\n"
+
+#: src/Form/ReferenceTreeFieldset.php:70 src/Form/ReferenceFieldset.php:68
+msgid "Browse links are available only for item sets and items."
+msgstr "Selauslinkit ovat käytettävissä vain aineistokokoelmille ja aineistoille."
+
+#: src/Form/ReferenceTreeFieldset.php:91 src/Form/ReferenceFieldset.php:89
+msgid "Search pool query"
+msgstr "Hakujoukon kysely"
+
+#: src/Form/ReferenceTreeFieldset.php:92 src/Form/ReferenceFieldset.php:90
+msgid "Restrict references to a particular subset of resources, for example a site."
+msgstr "Rajaa hakemistot tiettyyn resurssien osajoukkoon, esimerkiksi sivustoon."
+
+#: src/Form/ReferenceTreeFieldset.php:107
+msgid "The type of query defines how elements are regrouped (see the advanced search)."
+msgstr "Kyselyn tyyppi määrittää, miten elementit ryhmitellään uudelleen (katso tarkennettu haku)."
+
+#: src/Form/ReferenceTreeFieldset.php:109
+msgid "Is Exactly"
+msgstr "On täsmälleen"
+
+#: src/Form/ReferenceTreeFieldset.php:110
+msgid "Contains"
+msgstr "Sisältää"
+
+#: src/Form/ReferenceTreeFieldset.php:123 src/Form/ReferenceFieldset.php:171
+msgid "Link to browse or search engine"
+msgstr "Linkki selausnäkymään tai hakukoneeseen"
+
+#: src/Form/ReferenceTreeFieldset.php:124 src/Form/ReferenceFieldset.php:172
+msgid "This option is useful when the module Advanced Search is used."
+msgstr "Tämä valinta on hyödyllinen, kun Advanced Search -moduuli on käytössä."
+
+#: src/Form/ReferenceTreeFieldset.php:126 src/Form/ReferenceFieldset.php:174
+msgid "Search config of the site"
+msgstr "Sivuston hakuasetukset"
+
+#: src/Form/ReferenceTreeFieldset.php:138 src/Form/ReferenceFieldset.php:187
+msgid "Direct link for single records"
+msgstr "Suora linkki yksittäisiin tietueisiin"
+
+#: src/Form/ReferenceTreeFieldset.php:139 src/Form/ReferenceFieldset.php:188
+msgid "When a reference has only one item, link to it directly instead of to the items/browse page."
+msgstr "Kun hakemistomerkintään liittyy vain yksi aineisto, linkitä suoraan siihen items/browse-sivun sijaan."
+
+#: src/Form/ReferenceTreeFieldset.php:153 src/Form/ReferenceFieldset.php:203
+msgid "May be set with modules such Clean Url or Ark. May slow the display when there are many single references."
+msgstr "Voidaan määrittää esimerkiksi Clean Url- tai Ark-moduulilla. Saattaa hidastaa näkymää, jos yksittäisiä hakemistomerkintöjä on paljon."
+
+#: src/Form/ReferenceTreeFieldset.php:166 src/Form/ReferenceFieldset.php:245
+msgid "Add the total of resources for each reference"
+msgstr "Lisää resurssien kokonaismäärä kuhunkin hakemistomerkintään"
+
+#: src/Form/ReferenceTreeFieldset.php:179 src/Form/ReferenceFieldset.php:259
+msgid "Append \"reference\" as argument to query urls for themes"
+msgstr "Lisää \"reference\" kysely-URL-osoitteiden argumentiksi teemoja varten"
+
+#: src/Form/ReferenceTreeFieldset.php:192 src/Form/ReferenceFieldset.php:273
+msgid "Add the thumbnail of the first resource"
+msgstr "Lisää ensimmäisen resurssin pikkukuva"
+
+#: src/Form/ReferenceTreeFieldset.php:203
+msgid "Expand the tree"
+msgstr "Laajenna puu"
+
+#: src/Form/ReferenceTreeFieldset.php:216
+msgid "Managed as branch"
+msgstr "Hallitaan haarana"
+
+#: src/Form/ReferenceTreeFieldset.php:217
+msgid "Check this box if the tree is managed as branch (the path is saved with \" :: \" between each branch)."
+msgstr "Valitse tämä ruutu, jos puuta hallitaan haarana (polku tallennetaan siten, että haarat erotetaan merkkijonolla \" :: \")."
+
+#: src/Form/ReferenceFieldset.php:48
+msgid "Resource classes"
+msgstr "Resurssiluokat"
+
+#: src/Form/ReferenceFieldset.php:57
+msgid "Select resource classes…"
+msgstr "Valitse resurssiluokat…"
+
+#: src/Form/ReferenceFieldset.php:103
+msgid "Filter by language"
+msgstr "Suodata kielen mukaan"
+
+#: src/Form/ReferenceFieldset.php:104
+msgid "Limit the results to the specified languages. Use \"|\" to separate multiple languages. Use \"||\" for values without language."
+msgstr "Rajaa tulokset määritettyihin kieliin. Erota useat kielet merkillä \"|\". Käytä \"||\" arvoille, joille ei ole määritetty kieltä."
+
+#: src/Form/ReferenceFieldset.php:120
+msgid "Alphabetic"
+msgstr "Aakkosjärjestys"
+
+#: src/Form/ReferenceFieldset.php:121
+msgid "Total"
+msgstr "Kokonaismäärä"
+
+#: src/Form/ReferenceFieldset.php:156
+msgid "One page by initial"
+msgstr "Oma sivu kullekin alkukirjaimelle"
+
+#: src/Form/ReferenceFieldset.php:157
+msgid "This option is recommended for big lists."
+msgstr "Tätä valintaa suositellaan suurille luetteloille."
+
+#: src/Form/ReferenceFieldset.php:217
+msgid "Add skiplinks above and below list"
+msgstr "Lisää ohituslinkit luettelon ylä- ja alapuolelle"
+
+#: src/Form/ReferenceFieldset.php:231
+msgid "Add first letter as headings between references"
+msgstr "Lisää alkukirjaimet otsikoiksi hakemistomerkintöjen väliin"
+
+#: src/Form/ReferenceFieldset.php:285
+msgid "Maximum resources to display by reference"
+msgstr "Hakemistomerkintää kohden näytettävien resurssien enimmäismäärä"
+
+#: src/Form/ReferenceFieldset.php:286
+msgid "For example, display the items by subject. Let 0 to display a simple list. Maximum is 1024."
+msgstr "Esimerkiksi aineistojen näyttäminen aiheittain. Arvo 0 näyttää yksinkertaisen luettelon. Enimmäisarvo on 1024."
+
+#: src/Form/ReferenceFieldset.php:303
+msgid "Subject values"
+msgstr "Aihearvot"
+
+#: src/Form/ReferenceFieldset.php:304
+msgid ""
+"Allow to list related resources. For example, in a library where there are items of types \"Authors\" and \"Documents\", and if the creator of the documents are linked resources, then select \"Creator\" to see the list of documents by author. This option is skipped when option \"max "
+"by reference\" is used."
+msgstr ""
+"Mahdollistaa liittyvien aineistojen luetteloinnin. Esimerkiksi kirjastossa, jossa on tyyppeihin \"Tekijät\" ja \"Asiakirjat\" kuuluvia aineistoja ja asiakirjojen tekijät ovat linkitettyjä resursseja, valitse \"Tekijä\", jotta näet asiakirjaluettelon tekijöittäin. Tämä valinta "
+"ohitetaan, kun valintaa \"max by reference\" käytetään."
+
+#: src/Form/ReferenceFieldset.php:312
+msgid "Select a property…"
+msgstr "Valitse ominaisuus…"
+
+#: src/Site/BlockLayout/ReferenceTree.php:35
+msgid "Reference tree"
+msgstr "Hakemistopuu"
+
+#: src/Site/BlockLayout/Reference.php:54
+msgid "To create references, there must be one or more properties or resource classes."
+msgstr "Hakemistojen luominen edellyttää vähintään yhtä ominaisuutta tai resurssiluokkaa."
+
+#: src/Stdlib/References.php:433
+msgid "This output format is deprecated. Set a string key to metadata to use the new format or append option \"single_reference_format\" to remove this warning."
+msgstr "Tämä tulostusmuoto on vanhentunut. Aseta metatiedoille merkkijonoavain käyttääksesi uutta muotoa tai lisää valinta \"single_reference_format\" poistaaksesi tämän varoituksen."
+
+#: src/Stdlib/References.php:781
+msgid "To get references, to pass the option \"values\" as main key is deprecated. it should be set as a sub-key of filters."
+msgstr "Hakemistojen hakemisessa valinnan \"values\" välittäminen pääavaimena on vanhentunut. Se tulee määrittää suodattimien aliavaimeksi."
+
+#: src/Stdlib/References.php:788
+msgid "To get references, to pass the option \"data\" as main key is deprecated in favor of \"data_type\"."
+msgstr "Hakemistojen hakemisessa valinnan \"data\" välittäminen pääavaimena on vanhentunut. Käytä sen sijaan avainta \"data_type\"."
+
+#: src/Stdlib/References.php:795
+msgid "To get references, to pass the option \"datatypes\" in filters is deprecated in favor of \"data_types\"."
+msgstr "Hakemistojen hakemisessa valinnan \"datatypes\" käyttö suodattimissa on vanhentunut. Käytä sen sijaan avainta \"data_types\"."
+
+#: src/Stdlib/References.php:889
+msgid "To get references, the empty string as option for languages is deprecated in favor of null or the string \"null\"."
+msgstr "Hakemistojen hakemisessa tyhjän merkkijonon käyttö kielivalintana on vanhentunut. Käytä sen sijaan arvoa null tai merkkijonoa \"null\"."
+
+#: src/Stdlib/References.php:932
+msgid "The order for facets is \"by a list of values\", but no values are defined."
+msgstr "Fasettien järjestykseksi on valittu \"arvoluettelon mukaan\", mutta arvoja ei ole määritetty."
+
+#: src/Stdlib/References.php:2845
+msgid "Owners"
+msgstr "Omistajat"
+
+#: src/Stdlib/References.php:2847
+msgid "Access"
+msgstr "Käyttöoikeus"
+
+#: config/module.config.php:37
+msgid "Reference grid"
+msgstr "Hakemistoruudukko"
+
+#: config/module.config.php:38
+msgid "Reference (index)"
+msgstr "Hakemisto (indeksi)"
+
+#~ msgid "References"
+#~ msgstr "Viitteet"
+
+#~ msgid "View all values"
+#~ msgstr "Näytä kaikki arvot"
+
+#~ msgid "It is possible now to get translated linked resource."
+#~ msgstr "Käännetty linkitetty resurssi voidaan nyt hakea."
+
+#~ msgid "Translated linked resource metadata should be indexed in main settings."
+#~ msgstr "Käännetyn linkitetyn resurssin metatiedot tulee indeksoida pääasetuksissa."
