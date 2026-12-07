@@ -142,8 +142,28 @@ class Reference extends AbstractBlockLayout implements TemplateableBlockLayoutIn
 
     public function render(PhpRenderer $view, SitePageBlockRepresentation $block, $templateViewScript = self::PARTIAL_NAME)
     {
-        $data = $block->data();
+        [$fields, $query, $options] = $this->referencesArgs($block->data(), $view->params()->fromQuery('begin'));
 
+        $vars = [
+            'block' => $block,
+            'fields' => $fields,
+            'query' => $query,
+            'options' => $options,
+        ];
+
+        return $view->partial($templateViewScript, $vars);
+    }
+
+    /**
+     * Get the fields, the query and the options of the references of a block.
+     *
+     * The job that prepares the cache uses the same arguments than the display.
+     *
+     * @param string|null $begin The initial requested when the block is listed
+     * by initial.
+     */
+    public function referencesArgs(array $data, ?string $begin = null): array
+    {
         // TODO Is this check still needed?
         $options = $data + [
             'sort_by' => 'alphabetic',
@@ -162,7 +182,7 @@ class Reference extends AbstractBlockLayout implements TemplateableBlockLayoutIn
 
         $byInitial = !empty($options['by_initial']);
         if ($byInitial) {
-            $options['filters']['begin'] = $view->params()->fromQuery('begin') ?: 'a';
+            $options['filters']['begin'] = $begin ?: 'a';
         }
 
         $options['per_page'] = 0;
@@ -175,13 +195,6 @@ class Reference extends AbstractBlockLayout implements TemplateableBlockLayoutIn
             $options['languages']
         );
 
-        $vars = [
-            'block' => $block,
-            'fields' => $fields,
-            'query' => $query,
-            'options' => $options,
-        ];
-
-        return $view->partial($templateViewScript, $vars);
+        return [$fields, $query, $options];
     }
 }
